@@ -1,130 +1,242 @@
-import { Section } from "@/app/_components/Section";
-import { ComponentPropsWithoutRef, ReactNode } from "react";
+"use client";
+
+import { ComponentPropsWithoutRef } from "react";
+import { FaChevronRight, FaUser, FaUsers } from "react-icons/fa";
 import { MotionWrapper } from "@/app/_components/MotionWrapper";
 import Link from "next/link";
 import Image from "next/image";
-import { Code } from "@/app/_components/Code";
 import { Button } from "@/components/ui/button";
 import { GithubIcon } from "@/app/_components/icons/GithubIcon";
 import { Carousel } from "@/app/_components/Carousel";
+import { AgentSkillsFlow } from "@/app/_components/AgentSkillsFlow";
+import { TechBadge } from "@/app/_components/TechBadge";
+import type { ProjectEntry } from "@/app/_data/portfolio";
+import { useLanguage } from "@/app/_context/LanguageContext";
+import { PORTFOLIO_DATA } from "@/app/_data/portfolio";
+import { cn } from "@/lib/utils";
 
-interface ProjectData {
-  image: string;
-  images: string[];
-  name: string;
-  logo: string;
-  description: ReactNode;
-  startDate: string;
-  endDate: string;
-  technologies: { name: string; logo: ReactNode }[];
-  sourceLink: string;
-  githubLink: string;
-  teamSize: number;
-  align?: "left" | "right";
-  priority?: boolean;
+function ScannableBullet({ text }: { text: string }) {
+  const colonIdx = text.indexOf(":");
+  if (colonIdx > 0 && colonIdx < 34) {
+    const head = text.slice(0, colonIdx).trim();
+    const tail = text.slice(colonIdx + 1).trim();
+    return (
+      <span>
+        <strong className="font-semibold text-primary">{head} :</strong> {tail}
+      </span>
+    );
+  }
+  return <span>{text}</span>;
 }
 
-export const Project = (props: ComponentPropsWithoutRef<"div"> & ProjectData) => {
-  const {
-    image,
-    images,
-    name,
-    logo,
-    description,
-    startDate,
-    endDate,
-    technologies,
-    sourceLink,
-    githubLink,
-    teamSize,
-    align = "left",
-    priority = false,
-    ...divProps
-  } = props;
+type ProjectProps = ComponentPropsWithoutRef<"article"> & {
+  project: ProjectEntry;
+  mediaSide?: "left" | "right";
+  priority?: boolean;
+};
 
-  const alignmentStyles = align === "left" ? "flex-row" : "flex-row-reverse";
+export const Project = ({
+  project,
+  mediaSide = "right",
+  priority = false,
+  ...articleProps
+}: ProjectProps) => {
+  const { locale } = useLanguage();
+  const t = PORTFOLIO_DATA[locale];
+  const isFeatured = project.layout === "featured";
+  const isMediaLeft = mediaSide === "left";
 
   return (
-    <MotionWrapper from={align}>
-      <Section
-        className={`flex ${alignmentStyles} max-md:flex-col items-start gap-4`}
-        {...divProps}
+    <MotionWrapper className="h-full">
+      <article
+        id={project.id}
+        className={cn(
+          "rounded-xl border bg-card/70 p-5 sm:p-6 h-full grid grid-cols-1 gap-6 items-start",
+          isFeatured
+            ? isMediaLeft
+              ? "border-primary/35 bg-card/90 shadow-md lg:grid-cols-[1.12fr_1.08fr]"
+              : "border-primary/35 bg-card/90 shadow-md lg:grid-cols-[1.08fr_1.12fr]"
+            : isMediaLeft
+              ? "border-border lg:grid-cols-[1.15fr_1.05fr]"
+              : "border-border lg:grid-cols-[1.05fr_1.15fr]"
+        )}
+        {...articleProps}
       >
-        <div className="flex-[2] flex flex-col gap-2 max-md:order-2">
-          <div className="flex gap-2 items-center">
-            <h2 className="font-bold text-2xl text-primary">{name}</h2>
-            {logo && (
-              <Image
-                src={logo}
-                alt={name}
-                width={25}
-                height={25}
-                className="w-6 h-6 rounded-md bg-primary border border-accent"
-              />
-            )}
-          </div>
-          <div className="flex justify-between items-center">
-            <p className="text-xs p-1 bg-popover text-ring border border-ring rounded-full hover:shadow-lg cursor-default">
-              {startDate} - {endDate}
-            </p>
-            <div className="flex gap-1 items-center justify-center bg-ring rounded-md p-1 w-12 cursor-default border border-accent">
-              <p className="text-black font-bold text-xs">{teamSize}</p>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M16 6C14.3432 6 13 7.34315 13 9C13 10.6569 14.3432 12 16 12C17.6569 12 19 10.6569 19 9C19 7.34315 17.6569 6 16 6ZM11 9C11 6.23858 13.2386 4 16 4C18.7614 4 21 6.23858 21 9C21 10.3193 20.489 11.5193 19.6542 12.4128C21.4951 13.0124 22.9176 14.1993 23.8264 15.5329C24.1374 15.9893 24.0195 16.6114 23.5631 16.9224C23.1068 17.2334 22.4846 17.1155 22.1736 16.6591C21.1979 15.2273 19.4178 14 17 14C13.166 14 11 17.0742 11 19C11 19.5523 10.5523 20 10 20C9.44773 20 9.00001 19.5523 9.00001 19C9.00001 18.308 9.15848 17.57 9.46082 16.8425C9.38379 16.7931 9.3123 16.7323 9.24889 16.6602C8.42804 15.7262 7.15417 15 5.50001 15C3.84585 15 2.57199 15.7262 1.75114 16.6602C1.38655 17.075 0.754692 17.1157 0.339855 16.7511C-0.0749807 16.3865 -0.115709 15.7547 0.248886 15.3398C0.809035 14.7025 1.51784 14.1364 2.35725 13.7207C1.51989 12.9035 1.00001 11.7625 1.00001 10.5C1.00001 8.01472 3.01473 6 5.50001 6C7.98529 6 10 8.01472 10 10.5C10 11.7625 9.48013 12.9035 8.64278 13.7207C9.36518 14.0785 9.99085 14.5476 10.5083 15.0777C11.152 14.2659 11.9886 13.5382 12.9922 12.9945C11.7822 12.0819 11 10.6323 11 9ZM3.00001 10.5C3.00001 9.11929 4.1193 8 5.50001 8C6.88072 8 8.00001 9.11929 8.00001 10.5C8.00001 11.8807 6.88072 13 5.50001 13C4.1193 13 3.00001 11.8807 3.00001 10.5Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </div>
-          </div>
-          <p className="text-xs">{description}</p>
-          <ul className="flex gap-1 flex-wrap">
-            {technologies.map((tech) => (
-              <li key={tech.name} className="text-xs">
-                <Code logo={tech.logo} name={tech.name} />
-              </li>
-            ))}
-          </ul>
-          <div className="flex gap-2 w-full items-center justify-center mt-2">
-            {sourceLink && (
-              <Button asChild variant="default" size="default">
-                <Link href={sourceLink} target="_blank" rel="noopener noreferrer">
-                  Voir le projet
-                </Link>
-              </Button>
-            )}
-            {githubLink && (
-              <Button asChild variant="secondary" size="default" className="flex gap-1">
-                <Link href={githubLink} target="_blank" rel="noopener noreferrer">
-                  <GithubIcon size={20} className="inline" />
-                  Voir sur GitHub
-                </Link>
-              </Button>
-            )}
-          </div>
-        </div>
+        {/* Visual Showcase */}
         <div
-          style={{ top: 70, zIndex: 0 }}
-          className="md:sticky max-md:order-1 flex-3 w-full md:w-2/3"
+          className={cn(
+            "w-full order-1 lg:sticky lg:top-20",
+            isMediaLeft ? "lg:order-1" : "lg:order-2"
+          )}
         >
-          {image ? (
-            <div className="w-full h-64" style={{ position: "relative" }}>
-              <Image
-                src={image}
-                alt={name}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-contain rounded-sm"
-                draggable={false}
-              />
-            </div>
+          {project.visualKind === "agent-skills-flow" ? (
+            <AgentSkillsFlow />
           ) : (
-            <Carousel images={images} priority={priority} />
+            <Carousel
+              items={project.media ?? []}
+              projectName={project.name}
+              priority={priority}
+            />
           )}
         </div>
-      </Section>
+
+        {/* Concise Scannable Story Column (NN/g Layer-Cake pattern) */}
+        <div
+          className={cn(
+            "flex flex-col gap-3 w-full order-2",
+            isMediaLeft ? "lg:order-2" : "lg:order-1"
+          )}
+        >
+          <div className="space-y-2.5">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  {project.logo && (
+                    <Image
+                      src={project.logo}
+                      alt=""
+                      width={34}
+                      height={34}
+                      className="size-8 rounded-lg border border-border object-contain bg-popover p-0.5 shrink-0"
+                    />
+                  )}
+                  <h3
+                    className={cn(
+                      "font-caption font-bold text-primary leading-tight",
+                      isFeatured ? "text-2xl sm:text-3xl" : "text-2xl"
+                    )}
+                  >
+                    {project.name}
+                  </h3>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
+                  <span
+                    title={project.teamTooltip}
+                    aria-label={project.teamTooltip}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-popover border border-primary/30 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary cursor-default"
+                  >
+                    {project.teamSize > 1 ? (
+                      <FaUsers size={12} aria-hidden="true" className="text-primary/90 shrink-0" />
+                    ) : (
+                      <FaUser size={10} aria-hidden="true" className="text-primary/90 shrink-0" />
+                    )}
+                    <span>
+                      {project.teamPartner
+                        ? `${project.teamSize} · ${project.teamPartner}`
+                        : project.teamSize}
+                    </span>
+                  </span>
+                  {project.statusText && (
+                    <span className="rounded-md bg-accent/45 border border-border px-2 py-0.5 font-mono text-[11px] text-primary">
+                      {project.statusText}
+                    </span>
+                  )}
+                  <span className="rounded-md bg-popover border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
+                    {project.period}
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-sm sm:text-[15px] font-medium text-foreground leading-snug pt-0.5">
+                {project.lead}
+              </p>
+            </div>
+
+            {project.keyMetrics && project.keyMetrics.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {project.keyMetrics.map((metric) => (
+                  <span
+                    key={metric}
+                    className="rounded-md border border-primary/25 bg-popover px-2.5 py-0.5 font-mono text-[11px] font-medium text-primary tabular-nums"
+                  >
+                    {metric}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <ul className="space-y-1.5 text-xs sm:text-[13px] leading-snug text-foreground/90">
+              {project.highlights.map((item, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 size-1.5 rounded-full bg-primary/70 shrink-0"
+                  />
+                  <ScannableBullet text={item} />
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-2.5 pt-0.5">
+            {project.technicalDetails.length > 0 && (
+              <details className="group rounded-lg border border-border/80 bg-popover/60 px-3 py-2 text-xs">
+                <summary className="list-none cursor-pointer flex items-center gap-2 font-mono text-[11.5px] text-muted-foreground hover:text-primary transition-colors [&::-webkit-details-marker]:hidden">
+                  <FaChevronRight
+                    size={10}
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-open:rotate-90 text-primary/80 shrink-0"
+                  />
+                  <span>{t.sections.technicalToggleLabel}</span>
+                </summary>
+                <ul className="mt-2.5 pt-2 border-t border-border/60 space-y-1.5 text-xs leading-relaxed text-muted-foreground list-disc pl-4">
+                  {project.technicalDetails.map((detail, idx) => (
+                    <li key={idx} className="text-foreground/85">
+                      {detail}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+
+            <ul className="flex flex-wrap gap-1.5" aria-label={t.sections.technologiesUsed}>
+              {project.technologies.map((tech) => (
+                <li key={tech}>
+                  <TechBadge name={tech} />
+                </li>
+              ))}
+            </ul>
+
+            {(project.liveUrl || project.secondaryUrl || project.githubUrl) && (
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                {project.liveUrl && (
+                  <Button
+                    asChild
+                    variant="default"
+                    size="sm"
+                    className="h-9 px-4 text-xs font-semibold"
+                  >
+                    <Link href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                      {project.liveLabel}
+                    </Link>
+                  </Button>
+                )}
+                {project.secondaryUrl && (
+                  <Button asChild variant="outline" size="sm" className="h-9 px-3.5 text-xs">
+                    <Link href={project.secondaryUrl} target="_blank" rel="noopener noreferrer">
+                      {project.secondaryLabel}
+                    </Link>
+                  </Button>
+                )}
+                {project.githubUrl && (
+                  <Button
+                    asChild
+                    variant="secondary"
+                    size="sm"
+                    className="h-9 px-3.5 text-xs gap-1.5"
+                  >
+                    <Link href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                      <GithubIcon size={15} className="inline" />
+                      <span>{t.sections.viewGithub}</span>
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </article>
     </MotionWrapper>
   );
 };

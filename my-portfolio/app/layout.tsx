@@ -4,6 +4,7 @@ import "./globals.css";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { cn } from "@/lib/utils";
+import { LanguageProvider } from "@/app/_context/LanguageContext";
 
 const AnekTelugu = Anek_Telugu({
   subsets: ["latin"],
@@ -11,15 +12,32 @@ const AnekTelugu = Anek_Telugu({
 });
 
 export const metadata: Metadata = {
-  title: "David Meguira — Développeur Full Stack",
+  metadataBase: new URL("https://davidmgr.fr"),
+  title: "David Meguira · Ingénieur Full-Stack, Front-End & Produit",
   description:
-    "Portfolio de David Meguira, développeur Full Stack en Master Ingénierie du Web à l'ESGI, alternant chez Lydia Solutions. React, TypeScript, Next.js, Laravel.",
-  keywords: ["David Meguira", "développeur full stack", "React", "TypeScript", "Next.js", "Laravel", "portfolio", "ESGI", "Lydia Solutions"],
-  authors: [{ name: "David Meguira" }],
+    "Portfolio et réalisations de David Meguira, développeur Front-End chez Lydia Solutions (Lydia / Sumeria) et créateur de MathsManager. React 19, TypeScript, Next.js, Laravel.",
+  keywords: [
+    "David Meguira",
+    "ingénieur full stack",
+    "développeur front-end",
+    "React",
+    "TypeScript",
+    "Next.js",
+    "Laravel",
+    "MathsManager",
+    "Lydia Solutions",
+    "Sumeria",
+  ],
+  authors: [{ name: "David Meguira", url: "https://davidmgr.fr" }],
+  alternates: {
+    canonical: "https://davidmgr.fr",
+  },
   openGraph: {
-    title: "David Meguira — Développeur Full Stack",
+    title: "David Meguira · Ingénieur Full-Stack, Front-End & Produit",
     description:
-      "Portfolio de David Meguira, développeur Full Stack en alternance chez Lydia Solutions. React, TypeScript, Next.js, Laravel.",
+      "Produits web en production, interfaces bancaires chez Lydia / Sumeria et ingénierie full-stack (MathsManager, MatchDay, HESTIA).",
+    url: "https://davidmgr.fr",
+    siteName: "David Meguira",
     type: "website",
     locale: "fr_FR",
   },
@@ -41,10 +59,10 @@ export default function RootLayout({
           GeistSans.variable,
           GeistMono.variable,
           AnekTelugu.variable,
-          "font-sans h-full bg-background text-foreground"
+          "font-sans min-h-full bg-background text-foreground"
         )}
       >
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );

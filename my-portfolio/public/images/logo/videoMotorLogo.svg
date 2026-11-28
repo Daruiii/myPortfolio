@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#151922"/>
+  <rect x="12" y="15" width="40" height="26" rx="5" stroke="#e5e9f0" stroke-width="2.2"/>
+  <path d="M28 23.5L38 28L28 32.5V23.5Z" fill="#f5c842"/>
+  <!-- Code-driven timeline tracks -->
+  <path d="M14 47h16M35 47h15M14 52h9M28 52h22" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="30" cy="47" r="2.3" fill="#34d399"/>
+</svg>

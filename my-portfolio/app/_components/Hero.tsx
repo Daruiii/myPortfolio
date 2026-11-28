@@ -1,14 +1,18 @@
+"use client";
+
 import { Section } from "@/app/_components/Section";
 import { ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
+import { useLanguage } from "@/app/_context/LanguageContext";
+import { PORTFOLIO_DATA } from "@/app/_data/portfolio";
 
-const Code = ({ className, ...props }: ComponentPropsWithoutRef<"span">) => (
+const InlineBadge = ({ className, ...props }: ComponentPropsWithoutRef<"span">) => (
   <span
     className={cn(
-      "bg-accent/30 hover:bg-accent/50 font-mono transition-colors rounded-sm px-1 py-0.5 text-primary ms-1 me-1 whitespace-nowrap",
+      "bg-card hover:bg-accent/40 border border-border font-mono text-xs transition-colors rounded px-1.5 py-0.5 text-primary mx-1 inline-flex items-center gap-1.5 align-baseline whitespace-nowrap",
       className
     )}
     {...props}
@@ -16,93 +20,143 @@ const Code = ({ className, ...props }: ComponentPropsWithoutRef<"span">) => (
 );
 
 export const Hero = () => {
+  const { locale } = useLanguage();
+  const t = PORTFOLIO_DATA[locale];
+
   return (
-    <Section className="flex max-md:flex-col items-start gap-4">
-      <div className="flex-1 max-md:m-auto ml-auto sticky-md md:sticky top-16">
-        <Image
-          src="/images/HeroPics2.JPEG"
-          alt="David Meguira"
-          width={200}
-          height={200}
-          priority
-          className="rounded-full object-cover"
-        />
+    <Section className="flex flex-col gap-6 pt-4">
+      <div className="flex max-md:flex-col-reverse items-center md:items-start justify-between gap-8">
+        <div className="flex-[2.4] flex flex-col gap-3">
+          <p className="inline-flex items-center gap-2 self-start font-mono text-xs text-muted-foreground tabular-nums">
+            <span className="size-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
+            <span>{t.hero.eyebrow}</span>
+          </p>
+
+          <div className="space-y-1">
+            <h1 className="font-caption font-bold text-4xl sm:text-5xl text-primary tracking-tight">
+              {t.hero.name}
+            </h1>
+            <p className="text-xl sm:text-2xl font-caption font-semibold text-foreground/95">
+              {t.hero.role}
+            </p>
+          </div>
+
+          <p className="text-sm sm:text-base leading-relaxed text-foreground max-w-2xl">
+            {t.hero.intro}
+          </p>
+
+          <p className="text-sm leading-7 text-muted-foreground">
+            {t.hero.currentContext.prefix}{" "}
+            <strong className="text-primary font-medium">{t.hero.currentContext.degree}</strong>{" "}
+            <Link href="https://www.esgi.fr/" target="_blank" rel="noopener noreferrer">
+              <InlineBadge>
+                <Image
+                  src="/images/logo/esgiLogo.png"
+                  alt=""
+                  width={13}
+                  height={13}
+                  className="rounded-sm"
+                />
+                <span>{t.hero.currentContext.school}</span>
+              </InlineBadge>
+            </Link>
+            {t.hero.currentContext.middle}
+            <Link href="https://www.sumeria.eu/" target="_blank" rel="noopener noreferrer">
+              <InlineBadge>
+                <Image
+                  src="/images/logo/lydiaXsumeria.png"
+                  alt=""
+                  width={13}
+                  height={13}
+                  className="rounded-sm"
+                />
+                <span>{t.hero.currentContext.company}</span>
+              </InlineBadge>
+            </Link>{" "}
+            <span className="tabular-nums">{t.hero.currentContext.suffix}</span>
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href="#projects"
+              className={cn(buttonVariants({ variant: "default" }), "h-10 px-4 text-sm font-medium")}
+            >
+              {t.hero.exploreProjectsLabel}
+            </a>
+            <Link
+              href="/cv"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-10 px-4 text-sm font-medium gap-1.5"
+              )}
+            >
+              <span>{t.hero.viewCvLabel}</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M7 17L17 7M17 7H8M17 7V16"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+          </div>
+        </div>
+
+        <div className="shrink-0">
+          <Image
+            src="/images/HeroPics2.JPEG"
+            alt="David Meguira"
+            width={184}
+            height={184}
+            priority
+            fetchPriority="high"
+            className="rounded-full object-cover border-2 border-border shadow-md size-36 sm:size-44"
+          />
+        </div>
       </div>
-      <div className="flex-[2] flex flex-col gap-2">
-        <h2 className="font-caption font-bold text-5xl text-primary">
-          <strong>David Meguira</strong>
-        </h2>
-        <h3 className="text-3xl font-caption">
-          <strong>Développeur Full Stack</strong>
-        </h3>
-        <p className="text-base leading-7">
-          Je construis des applications web robustes et des interfaces soignées — du backend au
-          frontend, avec une exigence constante sur la qualité du code et l'expérience utilisateur.
-        </p>
-        <p className="text-base leading-7">
-          Actuellement en <strong>Master 1</strong> en Ingénierie Web à
-          <Link href="https://www.esgi.fr/" target="_blank" rel="noopener noreferrer">
-            <Code className="inline-flex items-center gap-1">
-              <Image
-                src="/images/logo/esgiLogo.png"
-                alt="ESGI"
-                width={12}
-                height={12}
-                className="rounded-sm"
-              />
-              <strong>l'ESGI</strong>
-            </Code>
-          </Link>
-          à Paris, en alternance chez
-          <Link href="https://www.lydia-app.com/" target="_blank" rel="noopener noreferrer">
-            <Code className="inline-flex items-center gap-1">
-              <Image
-                src="/images/logo/lydiaXsumeria.png"
-                alt="Lydia Solutions"
-                width={12}
-                height={12}
-                className="rounded-sm"
-              />
-              <strong>Lydia Solutions</strong>
-            </Code>
-          </Link>
-          depuis <strong>Novembre 2025</strong>.
-        </p>
-        <ul className="flex items-center gap-2 w-full justify-end">
+
+      {/* Above-the-fold Quick Jump Index (NN/g 74% first-screen attention) */}
+      <nav
+        aria-label={locale === "fr" ? "Accès rapide" : "Quick jump"}
+        className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-border/60 text-xs"
+      >
+        <span className="font-mono text-[11px] text-muted-foreground mr-1">
+          {locale === "fr" ? "Accès direct :" : "Quick jump:"}
+        </span>
+        <a
+          href="#experience"
+          className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/35 bg-card px-2.5 py-1 font-medium text-primary hover:border-primary/60 transition-colors"
+        >
+          <Image
+            src="/images/logo/lydiaXsumeria.png"
+            alt=""
+            width={14}
+            height={14}
+            className="rounded-sm"
+          />
+          <span>Lydia Solutions</span>
+        </a>
+        {t.projects.map((p) => (
           <a
-            href="/CV2026FR.pdf"
-            download
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(buttonVariants({ variant: "default" }), "w-36 p-3")}
+            key={p.id}
+            href={`#${p.id}`}
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card/70 hover:bg-card hover:border-primary/50 px-2.5 py-1 text-foreground hover:text-primary transition-colors"
           >
-            <strong>Télécharger CV</strong>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M5.625 15C5.625 14.5858 5.28921 14.25 4.875 14.25C4.46079 14.25 4.125 14.5858 4.125 15H5.625ZM4.875 16H4.125H4.875ZM19.275 15C19.275 14.5858 18.9392 14.25 18.525 14.25C18.1108 14.25 17.775 14.5858 17.775 15H19.275ZM11.1086 15.5387C10.8539 15.8653 10.9121 16.3366 11.2387 16.5914C11.5653 16.8461 12.0366 16.7879 12.2914 16.4613L11.1086 15.5387ZM16.1914 11.4613C16.4461 11.1347 16.3879 10.6634 16.0613 10.4086C15.7347 10.1539 15.2634 10.2121 15.0086 10.5387L16.1914 11.4613ZM11.1086 16.4613C11.3634 16.7879 11.8347 16.8461 12.1613 16.5914C12.4879 16.3366 12.5461 15.8653 12.2914 15.5387L11.1086 16.4613ZM8.39138 10.5387C8.13662 10.2121 7.66533 10.1539 7.33873 10.4086C7.01212 10.6634 6.95387 11.1347 7.20862 11.4613L8.39138 10.5387ZM10.95 16C10.95 16.4142 11.2858 16.75 11.7 16.75C12.1142 16.75 12.45 16.4142 12.45 16H10.95ZM12.45 5C12.45 4.58579 12.1142 4.25 11.7 4.25C11.2858 4.25 10.95 4.58579 10.95 5H12.45ZM4.125 15V16H5.625V15H4.125ZM4.125 16C4.125 18.0531 5.75257 19.75 7.8 19.75V18.25C6.61657 18.25 5.625 17.2607 5.625 16H4.125ZM7.8 19.75H15.6V18.25H7.8V19.75ZM15.6 19.75C17.6474 19.75 19.275 18.0531 19.275 16H17.775C17.775 17.2607 16.7834 18.25 15.6 18.25V19.75ZM19.275 16V15H17.775V16H19.275ZM12.2914 16.4613L16.1914 11.4613L15.0086 10.5387L11.1086 15.5387L12.2914 16.4613ZM12.2914 15.5387L8.39138 10.5387L7.20862 11.4613L11.1086 16.4613L12.2914 15.5387ZM12.45 16V5H10.95V16H12.45Z"
-                fill="currentColor"
+            {p.logo && (
+              <Image
+                src={p.logo}
+                alt=""
+                width={14}
+                height={14}
+                className="size-3.5 rounded-sm object-contain"
               />
-            </svg>
+            )}
+            <span>{p.id === "hestia" ? "HESTIA (NASA)" : p.name}</span>
           </a>
-          <a
-            href="/CV2026FR.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(buttonVariants({ variant: "outline" }), "w-32 p-3 gap-1")}
-          >
-            <strong>Voir CV</strong>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path
-                d="M7 17L17 7M17 7H8M17 7V16"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </a>
-        </ul>
-      </div>
+        ))}
+      </nav>
     </Section>
   );
 };

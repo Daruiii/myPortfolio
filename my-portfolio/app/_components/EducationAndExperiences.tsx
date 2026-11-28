@@ -1,154 +1,225 @@
+"use client";
+
+import Image from "next/image";
+import { FaChevronRight } from "react-icons/fa";
 import { Section } from "@/app/_components/Section";
-import { Experience } from "@/app/_components/Experience";
-import { Education } from "@/app/_components/Education";
-import { JavascriptIcon } from "@/app/_components/icons/JavascriptIcon";
-import { ApacheCamelIcon } from "@/app/_components/icons/ApacheCamelIcon";
-import { JavaIcon } from "@/app/_components/icons/JavaIcon";
-import { JiraIcon } from "@/app/_components/icons/JiraIcon";
-import { NodeJSIcon } from "@/app/_components/icons/NodeJSIcon";
-import { LitElementIcon } from "@/app/_components/icons/LitElementIcon";
-import { XMLIcon } from "@/app/_components/icons/XMLIcon";
-import { ThreeJSIcon } from "@/app/_components/icons/ThreeJSIcon";
-import { JsonIcon } from "@/app/_components/icons/JsonIcon";
-import { GA4Icon } from "@/app/_components/icons/GA4Icon";
-import { WordPressIcon } from "@/app/_components/icons/WordPressIcon";
-import { SeoTools } from "@/app/_components/icons/SeoTools";
-import { ReactIcon } from "@/app/_components/icons/ReactIcon";
-import { TypescriptIcon } from "@/app/_components/icons/TypescriptIcon";
-import { TailwindIcon } from "@/app/_components/icons/TailwindIcon";
+import { MotionWrapper } from "@/app/_components/MotionWrapper";
+import { TechBadge } from "@/app/_components/TechBadge";
+import { useLanguage } from "@/app/_context/LanguageContext";
+import { PORTFOLIO_DATA } from "@/app/_data/portfolio";
+import { cn } from "@/lib/utils";
+
+function ScannableBullet({ text }: { text: string }) {
+  const colonIdx = text.indexOf(":");
+  if (colonIdx > 0 && colonIdx < 36) {
+    const head = text.slice(0, colonIdx).trim();
+    const tail = text.slice(colonIdx + 1).trim();
+    return (
+      <span>
+        <strong className="font-semibold text-primary">{head} :</strong> {tail}
+      </span>
+    );
+  }
+  return <span>{text}</span>;
+}
 
 export const EducationAndExperiences = () => {
-  const experiences = [
-    {
-      company: { name: "Lydia Solutions", logo: "/images/logo/lydiaXsumeria.png" },
-      url: "https://www.lydia.me",
-      role: "Développeur Frontend",
-      startDate: "Novembre 2025",
-      endDate: "Aujourd'hui",
-      description:
-        "Développeur Frontend en alternance chez <strong>Lydia Solutions</strong>, éditeur des applications <strong>Lydia</strong> (paiement mobile) et <strong>Sumeria</strong> (banque en ligne). Développement sur <strong>Sumeria Web</strong>, les <strong>Cagnottes Lydia</strong> et le <strong>backoffice agents internes</strong> — fonctionnalités métier, migration d'architecture React et parcours web client. Travail en équipe agile : <strong>revues de code</strong>, rédaction de <strong>TDD front</strong>, CI/CD strict (TypeScript, Vitest, lint 0 warning).",
-      technologies: [
-        { name: "React", logo: <ReactIcon size={12} className="text-foreground" /> },
-        { name: "TypeScript", logo: <TypescriptIcon size={12} className="text-foreground" /> },
-        { name: "Chakra UI", logo: <TailwindIcon size={12} className="text-foreground" /> },
-      ],
-      skillsWorkedOn: [
-        "Migration d'architecture frontend",
-        "React Query / TanStack",
-        "Design System interne",
-        "Code Review",
-        "Méthodes Agile",
-        "Conformité PCI-DSS",
-      ],
-    },
-    {
-      company: { name: "Officéo", logo: "/images/logo/officeoLogo.png" },
-      url: "https://www.officeopro.com/",
-      role: "Ingénieur Growth",
-      startDate: "Septembre 2024",
-      endDate: "Septembre 2025",
-      description:
-        "Chez Officéo à Paris (75009), j'ai géré des <strong>projets techniques</strong> depuis l'<strong>expression des besoins</strong> jusqu'au <strong>suivi du développement</strong> avec l'équipe IT, les <strong>tests</strong> et le <strong>déploiement</strong>. J'ai optimisé le <strong>SEO technique</strong> (redirections, sitemap, robots.txt, Core Web Vitals) et automatisé le suivi des <strong>positions</strong> et des <strong>leads</strong> via des scripts. J'ai également amélioré <strong>WordPress</strong> (réactivité, métadonnées) et réalisé des <strong>analyses de performance</strong> et des <strong>rapports</strong> en utilisant <strong>GSC</strong>, <strong>Ahrefs</strong>, <strong>Seolyzer</strong> et <strong>GA4</strong>.",
-      technologies: [
-        { name: "WordPress", logo: <WordPressIcon size={14} className="text-foreground" /> },
-        { name: "Google Analytics", logo: <GA4Icon size={12} className="text-foreground" /> },
-        { name: "Outils SEO", logo: <SeoTools size={12} className="text-foreground" /> },
-      ],
-      skillsWorkedOn: [
-        "Gestion de projet technique",
-        "Collecte des besoins",
-        "Suivi du développement",
-        "Tests",
-      ],
-    },
-    {
-      company: { name: "Tessi", logo: "/images/logo/tessiLogo.png" },
-      url: "https://www.tessi.eu/",
-      role: "Développeur Fullstack",
-      startDate: "Mars 2022",
-      endDate: "Octobre 2023",
-      description:
-        "Chez Tessi, développement d'<strong>outils internes</strong> autour de la <strong>gestion documentaire</strong> et de l'<strong>analyse de données</strong> : interface de génération de graphiques personnalisable, intégration de <strong>micro-services</strong> Java/Node.js, et <strong>convertisseur XML→JSON</strong> polyvalent.",
-      technologies: [
-        { name: "JavaScript", logo: <JavascriptIcon size={12} className="text-foreground" /> },
-        { name: "Java", logo: <JavaIcon size={12} className="text-foreground" /> },
-        { name: "NodeJS", logo: <NodeJSIcon size={12} className="text-foreground" /> },
-        { name: "Jira", logo: <JiraIcon size={12} className="text-foreground" /> },
-        { name: "XML", logo: <XMLIcon size={12} className="text-foreground" /> },
-        { name: "JSON", logo: <JsonIcon size={12} className="text-foreground" /> },
-        { name: "Apache Camel", logo: <ApacheCamelIcon size={12} className="text-foreground" /> },
-        { name: "LitElement", logo: <LitElementIcon size={12} className="text-foreground" /> },
-        { name: "ThreeJS", logo: <ThreeJSIcon size={12} className="text-foreground" /> },
-      ],
-      skillsWorkedOn: [
-        "Développement Fullstack",
-        "Intégration de micro-services",
-        "Transformation de données (XML/JSON)",
-        "Revue de code",
-      ],
-    },
-  ];
-
-  const educations = [
-    {
-      institution: { name: "ESGI", logo: "/images/logo/esgiLogo.png" },
-      url: "https://www.esgi.fr/",
-      degree: "Master 1",
-      field: "Ingénierie Web",
-      startDate: "Septembre 2025",
-      endDate: "En cours",
-      description:
-        "Master en Ingénierie Web en alternance chez Lydia Solutions. Approfondissement de l'architecture logicielle, des pratiques DevOps et du développement d'applications web modernes.",
-    },
-    {
-      institution: { name: "ESGI", logo: "/images/logo/esgiLogo.png" },
-      url: "https://www.esgi.fr/",
-      degree: "RNCP Niveau 6",
-      field: "Développement Web",
-      startDate: "Septembre 2024",
-      endDate: "Juillet 2025",
-      description:
-        "Bachelor en Développement Web. Étudié l'architecture logicielle, la gestion de projet et développé une variété d'applications et de services web en utilisant des technologies modernes.",
-    },
-    {
-      institution: { name: "Etna", logo: "/images/logo/etnaLogo.png" },
-      url: "https://etna.io/",
-      degree: "RNCP Niveau 5",
-      field: "Développement Web",
-      startDate: "Septembre 2021",
-      endDate: "Janvier 2023",
-      description:
-        "Étudié le développement web, l'architecture logicielle et la gestion de projet. Développé une variété d'applications et de services web en utilisant des technologies et des méthodologies modernes.",
-    },
-    {
-      institution: { name: "René Cassin", logo: "" },
-      url: "",
-      degree: "Baccalauréat",
-      field: "STI2D",
-      startDate: "Septembre 2020",
-      endDate: "Juin 2021",
-      description: "Étudié les sciences, la technologie et le développement durable.",
-    },
-  ];
+  const { locale } = useLanguage();
+  const t = PORTFOLIO_DATA[locale];
 
   return (
-    <Section className="max-w-4xl mx-auto w-full">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div>
-          <h2 className="text-2xl font-semibold mb-4">Expérience</h2>
-          {experiences.map((exp) => (
-            <div key={exp.company.name} className="mb-6">
-              <Experience {...exp} />
-            </div>
-          ))}
+    <Section className="w-full space-y-10">
+      {/* 1. Scannable Chronological Experience Timeline */}
+      <div className="space-y-4">
+        <h2 className="font-caption font-bold text-3xl sm:text-4xl text-primary">
+          {t.sections.experienceTitle}
+        </h2>
+
+        <div className="relative pl-6 sm:pl-8 before:absolute before:left-[9px] sm:before:left-[11px] before:top-3 before:bottom-3 before:w-px before:bg-border space-y-4">
+          {t.experiences.map((exp, idx) => {
+            const isCurrent = idx === 0;
+            const quickBullets = exp.shortHighlights ?? exp.highlights;
+
+            return (
+              <MotionWrapper key={exp.id}>
+                <article className="relative rounded-xl border border-border bg-card/75 p-4 sm:p-5">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute -left-[21px] sm:-left-[27px] top-6 size-3 rounded-full border-2",
+                      isCurrent
+                        ? "bg-emerald-400 border-background ring-4 ring-emerald-400/15"
+                        : "bg-popover border-muted-foreground"
+                    )}
+                  />
+
+                  <div className="grid grid-cols-1 lg:grid-cols-[225px_1fr] gap-4 items-start">
+                    {/* Left Meta Column */}
+                    <div className="space-y-2">
+                      <div className="flex items-start gap-2.5">
+                        <Image
+                          src={exp.logo}
+                          alt=""
+                          width={36}
+                          height={36}
+                          className="size-8 rounded-lg bg-primary object-contain p-0.5 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <h3 className="text-sm sm:text-base font-semibold text-primary leading-snug">
+                            {exp.companyUrl ? (
+                              <a
+                                href={exp.companyUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="hover:underline underline-offset-2"
+                              >
+                                {exp.company}
+                              </a>
+                            ) : (
+                              exp.company
+                            )}
+                          </h3>
+                          <p className="text-xs font-medium text-foreground mt-0.5">
+                            {exp.role}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap lg:flex-col gap-1 text-xs text-muted-foreground tabular-nums">
+                        <span className="inline-flex self-start rounded-md bg-popover border border-border px-2 py-0.5 font-mono text-[11px] text-primary/90">
+                          {exp.period}
+                        </span>
+                        <span className="px-0.5">{exp.location}</span>
+                      </div>
+                    </div>
+
+                    {/* Right Fast-Scan Column */}
+                    <div className="space-y-2.5">
+                      <p className="text-sm font-medium leading-snug text-foreground">
+                        {exp.summary}
+                      </p>
+
+                      <ul className="space-y-1.5 text-xs sm:text-[13px] leading-snug text-foreground/90">
+                        {quickBullets.map((item, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <span
+                              aria-hidden="true"
+                              className="mt-1.5 size-1.5 rounded-full bg-primary/70 shrink-0"
+                            />
+                            <ScannableBullet text={item} />
+                          </li>
+                        ))}
+                      </ul>
+
+                      {/* Full detailed engineering bullets preserved in <details> (searchable via Cmd+F) */}
+                      <details className="group rounded-lg border border-border/80 bg-popover/60 px-3 py-1.5 text-xs">
+                        <summary className="list-none cursor-pointer flex items-center gap-2 font-mono text-[11px] text-muted-foreground hover:text-primary transition-colors [&::-webkit-details-marker]:hidden">
+                          <FaChevronRight
+                            size={9}
+                            aria-hidden="true"
+                            className="transition-transform duration-200 group-open:rotate-90 text-primary/80 shrink-0"
+                          />
+                          <span>
+                            {locale === "fr"
+                              ? "Détail technique des chantiers"
+                              : "Detailed engineering scope"}
+                          </span>
+                        </summary>
+                        <ul className="mt-2 pt-2 border-t border-border/60 space-y-1.5 text-xs leading-relaxed text-foreground/85 list-disc pl-4">
+                          {exp.highlights.map((item, i) => (
+                            <li key={i}>{item}</li>
+                          ))}
+                        </ul>
+                      </details>
+
+                      <ul
+                        className="flex flex-wrap gap-1.5 pt-0.5"
+                        aria-label={t.sections.technologiesUsed}
+                      >
+                        {exp.technologies.map((tech) => (
+                          <li key={tech}>
+                            <TechBadge name={tech} />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </article>
+              </MotionWrapper>
+            );
+          })}
         </div>
-        <div>
-          <h2 className="text-2xl font-semibold mb-4">Parcours Scolaire</h2>
-          {educations.map((edu) => (
-            <div key={`${edu.institution.name}-${edu.degree}`} className="mb-6">
-              <Education {...edu} />
-            </div>
-          ))}
+      </div>
+
+      {/* 2. Compact 3-Column Education Strip */}
+      <div className="space-y-3.5">
+        <h2 className="font-caption font-bold text-2xl sm:text-3xl text-primary">
+          {t.sections.educationTitle}
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          {t.educations.map((edu, idx) => {
+            const isCurrent = idx === 0;
+            return (
+              <MotionWrapper key={edu.id} className="h-full">
+                <article
+                  className={cn(
+                    "h-full rounded-xl border p-4 flex flex-col justify-between gap-2",
+                    isCurrent
+                      ? "border-primary/35 bg-card/90"
+                      : "border-border bg-card/60"
+                  )}
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        {edu.logo && (
+                          <Image
+                            src={edu.logo}
+                            alt=""
+                            width={26}
+                            height={26}
+                            className="size-6 rounded-md bg-primary object-contain p-0.5 shrink-0"
+                          />
+                        )}
+                        <span className="font-semibold text-sm text-primary">
+                          {edu.institutionUrl ? (
+                            <a
+                              href={edu.institutionUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="hover:underline underline-offset-2"
+                            >
+                              {edu.institution}
+                            </a>
+                          ) : (
+                            edu.institution
+                          )}
+                        </span>
+                      </div>
+
+                      <span className="rounded bg-popover border border-border px-2 py-0.5 font-mono text-[10.5px] text-muted-foreground tabular-nums">
+                        {edu.period}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-sm font-semibold text-primary leading-snug">
+                        {edu.degree}
+                      </h3>
+                      <p className="text-xs font-mono text-emerald-400/90 mt-0.5">
+                        {edu.field} · {edu.location}
+                      </p>
+                    </div>
+
+                    <p className="text-xs leading-snug text-muted-foreground">
+                      {edu.cvLine}
+                    </p>
+                  </div>
+                </article>
+              </MotionWrapper>
+            );
+          })}
         </div>
       </div>
     </Section>

@@ -11,21 +11,21 @@ export default function Home() {
   return (
     <main>
       <Header />
-      <div id="hero"></div>
+      <div id="hero" />
       <Spacing size="sm" />
       <Hero />
-      <div id="projects"></div>
-      <Spacing size="sm" />
+      <div id="projects" />
+      <Spacing size="md" />
       <Projects />
-      <div id="experience"></div>
-      <Spacing size="sm" />
+      <div id="experience" />
+      <Spacing size="md" />
       <EducationAndExperiences />
-      <div id="skills"></div>
-      <Spacing size="sm" />
-      <Skills />
-      <div id="about-me"></div>
-      <Spacing size="sm" />
+      <div id="engineering" />
+      <Spacing size="md" />
       <AboutMe />
+      <div id="skills" />
+      <Spacing size="md" />
+      <Skills />
       <Footer />
     </main>
   );
