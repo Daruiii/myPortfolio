@@ -105,7 +105,9 @@ export const Carousel = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
-  const [loopVideoPaused, setLoopVideoPaused] = useState(false);
+  const [userPausedLoop, setUserPausedLoop] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [isInView, setIsInView] = useState(priority);
   const [loopUnmuted, setLoopUnmuted] = useState(false);
   const [startedSoundVideos, setStartedSoundVideos] = useState<Record<string, boolean>>({});
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -115,6 +117,8 @@ export const Carousel = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+  const touchAxis = useRef<"x" | "y" | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const loopVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const soundVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
@@ -122,6 +126,7 @@ export const Carousel = ({
 
   const currentItem = items[currentIndex];
   const isCurrentVideo = currentItem?.type === "video";
+  const effectiveLoopPaused = userPausedLoop || autoplayBlocked;
 
   const claimAudioFocus = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -153,6 +158,7 @@ export const Carousel = ({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
+        setIsInView(entry.isIntersecting);
         if (!entry.isIntersecting && !isDialogOpen) {
           soundVideoRefs.current.forEach((el) => {
             if (el && !el.paused) el.pause();
@@ -163,7 +169,7 @@ export const Carousel = ({
           setLoopUnmuted(false);
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.18, rootMargin: "96px 0px" }
     );
 
     observer.observe(node);
@@ -172,11 +178,13 @@ export const Carousel = ({
 
   const prev = useCallback(() => {
     setLoopUnmuted(false);
+    setAutoplayBlocked(false);
     setCurrentIndex((i) => (i - 1 + items.length) % items.length);
   }, [items.length]);
 
   const next = useCallback(() => {
     setLoopUnmuted(false);
+    setAutoplayBlocked(false);
     setCurrentIndex((i) => (i + 1) % items.length);
   }, [items.length]);
 
@@ -216,10 +224,10 @@ export const Carousel = ({
     next,
   ]);
 
-  useEffect(() => {
+  const syncActiveLoopPlayback = useCallback(() => {
     loopVideoRefs.current.forEach((videoEl, idx) => {
       if (!videoEl) return;
-      const active = idx === currentIndex && !isDialogOpen;
+      const active = idx === currentIndex && !isDialogOpen && isInView;
       if (active) {
         const shouldMute = !loopUnmuted;
         videoEl.defaultMuted = shouldMute;
@@ -227,18 +235,46 @@ export const Carousel = ({
         if (loopUnmuted) {
           videoEl.volume = DEFAULT_AUDIO_VOLUME;
         }
-        if (!shouldReduceMotion && !loopVideoPaused) {
-          videoEl.play().catch(() => {});
+        if (!shouldReduceMotion && !userPausedLoop) {
+          const playPromise = videoEl.play();
+          if (playPromise !== undefined) {
+            playPromise
+              .then(() => {
+                setAutoplayBlocked(false);
+              })
+              .catch(() => {
+                setAutoplayBlocked(true);
+              });
+          }
         } else {
           videoEl.pause();
         }
       } else {
         videoEl.defaultMuted = true;
         videoEl.muted = true;
-        videoEl.pause();
+        if (!videoEl.paused) videoEl.pause();
       }
     });
-  }, [currentIndex, shouldReduceMotion, loopVideoPaused, loopUnmuted, isDialogOpen]);
+  }, [currentIndex, isDialogOpen, isInView, loopUnmuted, shouldReduceMotion, userPausedLoop]);
+
+  useEffect(() => {
+    syncActiveLoopPlayback();
+  }, [syncActiveLoopPlayback]);
+
+  // Resume visible inline video when returning to the tab or from Safari BFCache
+  useEffect(() => {
+    const onResume = () => {
+      if (document.visibilityState === "visible") {
+        syncActiveLoopPlayback();
+      }
+    };
+    document.addEventListener("visibilitychange", onResume);
+    window.addEventListener("pageshow", onResume);
+    return () => {
+      document.removeEventListener("visibilitychange", onResume);
+      window.removeEventListener("pageshow", onResume);
+    };
+  }, [syncActiveLoopPlayback]);
 
   // Fallback for <dialog closedby="any"> in Safari (modern-web-guidance: light-dismiss-a-dialog)
   useEffect(() => {
@@ -313,6 +349,18 @@ export const Carousel = ({
     }
   };
 
+  const toggleLoopPlayPause = (index: number) => {
+    const el = loopVideoRefs.current[index];
+    if (effectiveLoopPaused) {
+      setUserPausedLoop(false);
+      setAutoplayBlocked(false);
+      el?.play().catch(() => {});
+    } else {
+      setUserPausedLoop(true);
+      el?.pause();
+    }
+  };
+
   const toggleLoopAudio = (index: number) => {
     const nextUnmuted = !loopUnmuted;
     if (nextUnmuted) {
@@ -321,8 +369,9 @@ export const Carousel = ({
       if (el) {
         el.volume = DEFAULT_AUDIO_VOLUME;
         el.muted = false;
-        if (loopVideoPaused) {
-          setLoopVideoPaused(false);
+        if (effectiveLoopPaused) {
+          setUserPausedLoop(false);
+          setAutoplayBlocked(false);
           el.play().catch(() => {});
         }
       }
@@ -331,25 +380,47 @@ export const Carousel = ({
   };
 
   const onTouchStart = (e: React.TouchEvent) => {
+    if (items.length <= 1) return;
     touchStartX.current = e.touches[0].clientX;
-    setIsDragging(true);
+    touchStartY.current = e.touches[0].clientY;
+    touchAxis.current = null;
   };
 
   const onTouchMove = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    setDragOffset(e.touches[0].clientX - touchStartX.current);
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const dx = e.touches[0].clientX - touchStartX.current;
+    const dy = e.touches[0].clientY - touchStartY.current;
+
+    if (touchAxis.current === null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      touchAxis.current = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (touchAxis.current === "x") {
+        setIsDragging(true);
+      } else {
+        touchStartX.current = null;
+        touchStartY.current = null;
+        return;
+      }
+    }
+
+    if (touchAxis.current === "x") {
+      setDragOffset(dx);
+    }
   };
 
   const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const delta = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(delta) >= SWIPE_THRESHOLD) {
-      if (delta > 0) next();
-      else prev();
+    if (touchStartX.current !== null && touchAxis.current === "x") {
+      const delta = touchStartX.current - e.changedTouches[0].clientX;
+      if (Math.abs(delta) >= SWIPE_THRESHOLD) {
+        if (delta > 0) next();
+        else prev();
+      }
     }
     setDragOffset(0);
     setIsDragging(false);
     touchStartX.current = null;
+    touchStartY.current = null;
+    touchAxis.current = null;
   };
 
   const modalVideoShouldMute =
@@ -384,7 +455,7 @@ export const Carousel = ({
 
         <div
           className={cn(
-            "relative w-full aspect-video overflow-hidden rounded-lg bg-[#101216]",
+            "relative w-full aspect-video overflow-hidden rounded-lg bg-[#101216] touch-pan-y",
             !isCurrentVideo && "cursor-zoom-in"
           )}
           onClick={() => {
@@ -439,11 +510,32 @@ export const Carousel = ({
                           }}
                           src={item.src}
                           poster={item.poster}
+                          width={1280}
+                          height={720}
+                          autoPlay={isInView && !shouldReduceMotion && !userPausedLoop}
+                          muted={!loopUnmuted}
                           loop
                           playsInline
-                          preload="metadata"
+                          preload={isInView || priority ? "auto" : "metadata"}
+                          {...(!priority
+                            ? ({ loading: "lazy", "webkit-playsinline": "true" } as Record<
+                                string,
+                                string
+                              >)
+                            : ({ "webkit-playsinline": "true" } as Record<string, string>))}
                           aria-label={item.alt}
-                          onClick={openLightbox}
+                          onLoadedData={() => {
+                            if (i === currentIndex && isInView && !isDialogOpen && !shouldReduceMotion && !userPausedLoop) {
+                              loopVideoRefs.current[i]?.play().then(() => setAutoplayBlocked(false)).catch(() => setAutoplayBlocked(true));
+                            }
+                          }}
+                          onClick={() => {
+                            if (effectiveLoopPaused) {
+                              toggleLoopPlayPause(i);
+                            } else {
+                              openLightbox();
+                            }
+                          }}
                           className="relative z-10 max-h-full max-w-full h-full object-contain cursor-zoom-in"
                         />
 
@@ -467,12 +559,12 @@ export const Carousel = ({
 
                           <button
                             type="button"
-                            onClick={() => setLoopVideoPaused((p) => !p)}
+                            onClick={() => toggleLoopPlayPause(i)}
                             className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-black/75 px-2 py-1 text-[11px] font-mono text-white hover:bg-black/90 transition-colors"
                           >
-                            {loopVideoPaused ? <PlayStroke size={10} /> : <PauseStroke size={10} />}
+                            {effectiveLoopPaused ? <PlayStroke size={10} /> : <PauseStroke size={10} />}
                             <span>
-                              {loopVideoPaused
+                              {effectiveLoopPaused
                                 ? locale === "fr"
                                   ? "Lire"
                                   : "Play"
@@ -504,9 +596,15 @@ export const Carousel = ({
                           }}
                           src={item.src}
                           poster={item.poster}
+                          width={1280}
+                          height={720}
                           controls={hasStarted}
                           playsInline
                           preload="none"
+                          {...({ loading: "lazy", "webkit-playsinline": "true" } as Record<
+                            string,
+                            string
+                          >)}
                           aria-label={item.alt}
                           className="relative z-10 max-h-full max-w-full h-full object-contain"
                         />
@@ -658,7 +756,7 @@ export const Carousel = ({
           </form>
         </div>
 
-        <div className="relative mt-3 h-[76vh] w-full flex items-center justify-center bg-[#0c0e13] rounded-lg overflow-hidden">
+        <div className="relative mt-3 h-[70dvh] sm:h-[76vh] w-full flex items-center justify-center bg-[#0c0e13] rounded-lg overflow-hidden">
           {isDialogOpen && currentItem?.type === "image" && (
             <Image
               src={currentItem.src}
