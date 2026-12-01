@@ -82,6 +82,7 @@ export function FeaturedProjectCard({ project }: { project: ProjectEntry }) {
             ))}
           </dl>
         )}
+        <ProjectTechList project={project} limit={6} />
         <ProjectMeta project={project} />
         <ProjectTechnicalDetails project={project} />
         <ProjectLinks project={project} />
@@ -104,6 +105,7 @@ export function HighlightedProjectCard({ project }: { project: ProjectEntry }) {
       </div>
       <Carousel items={project.media ?? []} projectName={project.name} compact />
       <ProjectStory project={project} />
+      <ProjectTechList project={project} limit={5} />
       <ProjectMeta project={project} />
       <ProjectTechnicalDetails project={project} />
       <ProjectLinks project={project} />
@@ -172,7 +174,7 @@ export function CollapsibleProjectRow({
 
           <div className="space-y-2.5">
             <ProjectStory project={project} />
-
+            <ProjectTechList project={project} limit={6} />
             <ProjectMeta project={project} />
             <ProjectTechnicalDetails project={project} />
             <ProjectLinks project={project} />
@@ -181,6 +183,29 @@ export function CollapsibleProjectRow({
         </div>
       )}
     </article>
+  );
+}
+
+function ProjectTechList({
+  project,
+  limit = 5,
+}: {
+  project: ProjectEntry;
+  limit?: number;
+}) {
+  const { locale } = useLanguage();
+  const { technologiesUsed } = PORTFOLIO_DATA[locale].sections;
+  const visibleTechs = project.technologies.slice(0, limit);
+  if (visibleTechs.length === 0) return null;
+
+  return (
+    <ul role="list" className="flex flex-wrap gap-1 pt-0.5" aria-label={technologiesUsed}>
+      {visibleTechs.map((tech) => (
+        <li key={tech}>
+          <TechBadge name={tech} showIcon />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -220,9 +245,9 @@ function ProjectStory({ project }: { project: ProjectEntry }) {
 
 function ProjectTechnicalDetails({ project }: { project: ProjectEntry }) {
   const { locale } = useLanguage();
-  const { technicalToggleLabel, technologiesUsed } = PORTFOLIO_DATA[locale].sections;
+  const { technicalToggleLabel } = PORTFOLIO_DATA[locale].sections;
 
-  if (!project.technicalDetails.length && !project.technologies.length) return null;
+  if (!project.technicalDetails.length) return null;
 
   return (
     <details className="group">
@@ -231,18 +256,9 @@ function ProjectTechnicalDetails({ project }: { project: ProjectEntry }) {
         {technicalToggleLabel}
       </summary>
       <div className="space-y-2 pt-1">
-        {project.technicalDetails.length > 0 && (
-          <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
-            {project.technicalDetails.map((detail) => <li key={detail}>{detail}</li>)}
-          </ul>
-        )}
-        {project.technologies.length > 0 && (
-          <ul className="flex flex-wrap gap-1" aria-label={technologiesUsed}>
-            {project.technologies.map((tech) => (
-              <li key={tech}><TechBadge name={tech} showIcon /></li>
-            ))}
-          </ul>
-        )}
+        <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
+          {project.technicalDetails.map((detail) => <li key={detail}>{detail}</li>)}
+        </ul>
       </div>
     </details>
   );

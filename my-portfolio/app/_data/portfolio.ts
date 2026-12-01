@@ -279,11 +279,13 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         teamPartner: "Maxime",
         teamTooltip: "En duo avec Maxime",
         logo: "/images/logo/mathsManagerIconV2.svg",
-        statusText: "En production",
+        statusText: "14 000+ exercices LaTeX · En production",
         story: {
-          context: "MathsManager est une plateforme de maths du lycée à la prépa.",
+          context:
+            "Plateforme de maths en production réunissant 14 000+ exercices corrigés, du lycée à la prépa.",
           takeaway: "Maxime apporte son expérience de prof et je développe la plateforme",
-          detail: " autour des besoins des enseignants et des élèves.",
+          detail:
+            " de bout en bout (architecture Laravel 12 / React 19, LaTeX serveur, khôlles IA et facturation Stripe).",
         },
         useCases: [
           {
@@ -310,7 +312,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           "Portail partenaire isolé, avec des routes autorisées vérifiées par des tests et une synchronisation du catalogue sans données élèves.",
         ],
         cvSummary: [
-          "Plateforme en production (Laravel, React, TypeScript, Inertia) : import PDF ou photo vers une banque privée, création et impression de devoirs, khôlles avec un tuteur IA.",
+          "SaaS EdTech en production (Laravel 12, React 19, TypeScript, Inertia 2) autour de 14 000+ exercices LaTeX : import PDF/photo, constructeur et compilation PDF LaTeX, khôlles IA et facturation Stripe.",
           "Architecture portail partenaire en marque blanche : instance isolée, liste blanche de routes vérifiée par tests et synchronisation du catalogue sans données élèves.",
         ],
         technologies: [
@@ -359,9 +361,11 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         logo: "/images/logo/videoMotorLogo.svg",
         statusText: "Outil interne · Multi-formats",
         story: {
-          context: "Je voulais montrer mes applications en action et pouvoir refaire une vidéo quand l’interface change.",
+          context:
+            "Je voulais montrer mes applications en action et régénérer une vidéo dès que l’interface évolue.",
           takeaway: "J’ai créé un moteur qui capture les vrais écrans et monte les vidéos en code",
-          detail: ". Il compose les zooms, le curseur et le son. Je prépare aussi une veille avec Apify pour trouver des accroches et des rythmes à tester.",
+          detail:
+            " (zooms DOM, curseur, son -16 LUFS), alimenté par david-veille qui analyse automatiquement les formats viraux, le wording cible et les retours terrain.",
         },
         highlights: [
           "Multi-formats : pubs sociales, teasers produit, motion esport et démos spatiales en 60 fps.",
@@ -517,16 +521,19 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         id: "david-agent-skills",
         layout: "row",
         name: "david-agent-skills",
-        tagline: "Mes méthodes de travail pour Claude, Codex et Gemini",
+        tagline: "Routage par dépôt, 30 skills spécialisés, mémoire de bugs et veille automatisée pour mes agents IA",
         period: "Juillet 2026 – présent",
         teamSize: 1,
         teamTooltip: "Projet solo",
         logo: "/images/logo/agentSkillsLogo.svg",
         statusText: "30 skills · Multi-agents",
         story: {
-          context: "À chaque changement de projet ou d’assistant IA, je devais réexpliquer où chercher et comment travailler.",
-          takeaway: "J’ai réuni mes méthodes dans un dépôt partagé par Claude, Codex et Gemini",
-          detail: ". Sur MathsManager, agent-router leur indique où trouver les règles et les correctifs déjà vérifiés.",
+          context:
+            "Passer d’un dépôt bancaire critique à un SaaS en production, un studio vidéo ou une étude de marché exige des règles strictes et isolées.",
+          takeaway:
+            "J’ai centralisé 30 skills, un routeur automatique (agent-router) et un pipeline de veille (david-veille) partagés par Claude, Codex et Gemini",
+          detail:
+            " : chaque agent charge immédiatement les conventions du dépôt, l’historique de bugs vérifiés et les synthèses de veille (contenus viraux, wording produit, veille techno).",
         },
         highlights: [
           "Isolation par dépôt : routage strict entre fintech, SaaS perso, moteur vidéo et projets école.",
@@ -871,7 +878,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           },
           {
             name: "MariaDB / MySQL",
-            usedIn: "Base de production de MathsManager et synchronisation du catalogue sans données élèves.",
+            usedIn: "Base de production de MathsManager (14 000+ exercices) et synchronisation du catalogue sans données élèves.",
             realms: ["mathsmanager"],
           },
           {
@@ -1052,11 +1059,13 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         teamPartner: "Maxime",
         teamTooltip: "Built in duo with Maxime",
         logo: "/images/logo/mathsManagerIconV2.svg",
-        statusText: "Live",
+        statusText: "14,000+ LaTeX exercises · Live",
         story: {
-          context: "MathsManager is a maths platform for high school and university entrance prep.",
-          takeaway: "Maxime brings his teaching experience and I build the platform",
-          detail: " around the needs of teachers and students.",
+          context:
+            "Production maths platform bringing together 14,000+ worked exercises from high school to competitive exam prep.",
+          takeaway: "Maxime brings his teaching experience and I engineer the platform",
+          detail:
+            " end to end (Laravel 12 / React 19 architecture, server-side LaTeX PDF engine, AI tutoring, and Stripe billing).",
         },
         useCases: [
           {
@@ -1083,7 +1092,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           "Isolated partner portal with a test-enforced route allowlist and catalogue sync without student data.",
         ],
         cvSummary: [
-          "Live education platform (Laravel, React, TypeScript, Inertia): PDF and photo import into private libraries, printable assignments and AI-guided exercise sessions.",
+          "Live EdTech SaaS (Laravel 12, React 19, TypeScript, Inertia 2) built around 14,000+ LaTeX exercises: PDF/photo import, printable LaTeX exam builder, AI tutoring sessions, and Stripe billing.",
           "White-label partner portal architecture: isolated deployment, test-enforced route allowlist, and zero-PII catalog sync.",
         ],
         technologies: [
@@ -1132,9 +1141,11 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         logo: "/images/logo/videoMotorLogo.svg",
         statusText: "Custom Engine · Multi-format",
         story: {
-          context: "I wanted to show my apps in action and remake videos when the interface changes.",
-          takeaway: "I built an engine that captures real screens and edits videos in code",
-          detail: ". It composes the zooms, cursor moves and sound. I’m also setting up research with Apify to find formats and pacing ideas to test.",
+          context:
+            "I wanted to showcase my apps in motion and regenerate any video whenever the live UI changes.",
+          takeaway: "I built an engine that captures real screens and edits 60fps videos in code",
+          detail:
+            " (DOM-driven zooms, cursor paths, -16 LUFS audio), fed by david-veille which automatically analyzes viral pacing, product copy, and field feedback.",
         },
         highlights: [
           "Multi-format : social spots, product teasers, 60fps esports motion, and space mission demos.",
@@ -1290,16 +1301,19 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         id: "david-agent-skills",
         layout: "row",
         name: "david-agent-skills",
-        tagline: "My workflows for Claude, Codex and Gemini",
+        tagline: "Per-repo routing, 30 specialized skills, bug memory, and automated watch across my AI agents",
         period: "Jul. 2026 – present",
         teamSize: 1,
         teamTooltip: "Solo project",
         logo: "/images/logo/agentSkillsLogo.svg",
         statusText: "30 skills · Multi-agent",
         story: {
-          context: "Whenever I switched projects or AI assistants, I had to explain where to look and how to work again.",
-          takeaway: "I put my workflows in one repository shared by Claude, Codex and Gemini",
-          detail: ". In MathsManager, agent-router points them to the project rules and previously verified fixes.",
+          context:
+            "Switching between regulated banking apps, a live SaaS, a 60fps video engine, and market research demands strict, isolated rules.",
+          takeaway:
+            "I unified 30 skills, an automatic router (agent-router), and an automated watch pipeline (david-veille) across Claude, Codex, and Gemini",
+          detail:
+            ": each agent loads the exact repository rules, verified bug memory, and watch briefs (viral video hooks, target copy, and tech watch).",
         },
         highlights: [
           "Repo isolation : strict routing across fintech work, personal SaaS, video studio, and school.",
@@ -1644,7 +1658,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           },
           {
             name: "MariaDB / MySQL",
-            usedIn: "MathsManager production database and partner catalogue sync without student data.",
+            usedIn: "MathsManager production database (14,000+ exercises) and partner catalogue sync without student data.",
             realms: ["mathsmanager"],
           },
           {

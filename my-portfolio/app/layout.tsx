@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://davidmgr.fr"),
   title: "David Meguira · Ingénieur Full-Stack, Front-End & Produit",
   description:
-    "Portfolio et réalisations de David Meguira, développeur Front-End chez Lydia Solutions (Lydia / Sumeria) et co-créateur de MathsManager. React 19, TypeScript, Next.js, Laravel.",
+    "Portfolio et réalisations de David Meguira, développeur Front-End chez Lydia Solutions (Lydia / Sumeria) et co-créateur de MathsManager (14 000+ exercices). React 19, TypeScript, Next.js, Laravel.",
   keywords: [
     "David Meguira",
     "ingénieur full stack",

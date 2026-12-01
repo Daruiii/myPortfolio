@@ -61,18 +61,18 @@ const SCENARIOS: Scenario[] = [
     },
   },
   {
-    id: "audit",
-    tabLabel: { fr: "Docs", en: "Docs" },
+    id: "veille",
+    tabLabel: { fr: "Veille · david-veille", en: "Watch · david-veille" },
     activeAgent: "gemini",
-    workspacePath: "multi-repo",
-    skills: ["doc-audit", "grill-me", "research-deep-dive"],
+    workspacePath: "~/Perso/repos/david-veille",
+    skills: ["veille", "research-deep-dive", "motion-art-direction"],
     memoryLine: {
-      fr: "classe : règle active · référence · archive",
-      en: "classifies: active rule · reference · archive",
+      fr: "rapports ce-qu-on-sait.md : wording cible (MathsManager), formats viraux & veille techno",
+      en: "ce-qu-on-sait.md briefs: target copy (MathsManager), viral hooks & tech watch",
     },
     gate: {
-      fr: "router sans dupliquer · 0 fuite",
-      en: "route without duplication · 0 leak",
+      fr: "Apify plafonné · whisper.cpp local · RGPD",
+      en: "capped Apify · local whisper.cpp · GDPR",
     },
   },
 ];

@@ -16,28 +16,72 @@ interface WorkflowContextItem {
 
 const WORKFLOW_CONTEXTS: WorkflowContextItem[] = [
   {
-    id: "bug",
-    pill: { fr: "Reprendre un bug", en: "Revisit a bug" },
-    agentLine: { fr: "Un bug revient sur MathsManager", en: "A bug comes back in MathsManager" },
-    loadedLine: { fr: "Règles du projet et journal des bugs", en: "Project rules and past bug reports" },
-    gateLine: { fr: "Je sais quoi vérifier en premier", en: "I know what to check first" },
-    y: 62,
+    id: "fintech",
+    pill: { fr: "Fintech critique", en: "Critical Fintech" },
+    agentLine: {
+      fr: "Lydia · runtime pro 100 % isolé",
+      en: "Lydia · isolated work runtime",
+    },
+    loadedLine: {
+      fr: "TDD écrit avant code · revue stricte",
+      en: "Frontend TDD first · strict review",
+    },
+    gateLine: {
+      fr: "0 warning TS/ESLint · 0 commit auto",
+      en: "0 TS/ESLint warning · 0 auto-commit",
+    },
+    y: 48,
   },
   {
-    id: "work",
-    pill: { fr: "Modifier du code", en: "Change some code" },
-    agentLine: { fr: "Je prends un ticket chez Lydia", en: "I pick up a ticket at Lydia" },
-    loadedLine: { fr: "Ticket et règles de revue de l’équipe", en: "Ticket and the team’s review rules" },
-    gateLine: { fr: "Je relis le plan avant les changements", en: "I review the plan before changes" },
-    y: 102,
+    id: "saas",
+    pill: { fr: "SaaS en production", en: "Production SaaS" },
+    agentLine: {
+      fr: "MathsManager · 14 000+ exercices",
+      en: "MathsManager · 14,000+ exercises",
+    },
+    loadedLine: {
+      fr: "anti-vibecode · self-attack · 60 bugs",
+      en: "anti-vibecode · self-attack · 60 bugs",
+    },
+    gateLine: {
+      fr: "styleRatchet CI + audit Playwright",
+      en: "styleRatchet CI + Playwright audit",
+    },
+    y: 84,
   },
   {
     id: "video",
-    pill: { fr: "Préparer une vidéo", en: "Make a video" },
-    agentLine: { fr: "Je prépare une démo de produit", en: "I’m making a product demo" },
-    loadedLine: { fr: "Brief, rythme et images clés", en: "Brief, pacing and key frames" },
-    gateLine: { fr: "Je vois les plans avant le rendu final", en: "I see the shots before the final render" },
-    y: 142,
+    pill: { fr: "Studio vidéo 60 fps", en: "60fps Video Studio" },
+    agentLine: {
+      fr: "david-video-motor · vrais écrans",
+      en: "david-video-motor · live screens",
+    },
+    loadedLine: {
+      fr: "caméra calée DOM · son -16 LUFS",
+      en: "DOM-locked camera · -16 LUFS audio",
+    },
+    gateLine: {
+      fr: "planche d’images validée avant rendu",
+      en: "contact sheet checked pre-render",
+    },
+    y: 120,
+  },
+  {
+    id: "veille",
+    pill: { fr: "Veille automatisée", en: "Automated Watch" },
+    agentLine: {
+      fr: "david-veille · produit, viral & tech",
+      en: "david-veille · product, viral & tech",
+    },
+    loadedLine: {
+      fr: "Apify plafonné · whisper.cpp local",
+      en: "Capped Apify · local whisper.cpp",
+    },
+    gateLine: {
+      fr: "anonymisation RGPD · fiches sourcées",
+      en: "GDPR anonymization · sourced briefs",
+    },
+    y: 156,
   },
 ];
 
@@ -155,15 +199,15 @@ export function MindWorkflowBanner() {
   return (
     <div
       ref={wrapRef}
-      className="relative md:h-[220px] bg-muted border-b border-border overflow-hidden select-none"
+      className="relative md:min-h-[208px] bg-muted border-b border-border overflow-hidden select-none"
     >
       <canvas ref={canvasRef} className="absolute inset-0 size-full pointer-events-none" />
 
-      <div className="relative z-10 flex flex-wrap items-start justify-between gap-x-3 gap-y-1 px-4 pt-3 sm:px-6">
-        <p className="max-w-[48ch] text-xs leading-relaxed text-foreground">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pt-2.5 sm:px-6">
+        <p className="font-mono text-[11px] leading-relaxed text-muted-foreground">
           {locale === "fr"
-            ? "Quand je change de projet, je n’ai pas à réexpliquer à mes assistants IA où chercher ni comment travailler."
-            : "When I switch projects, I don’t have to tell my AI assistants where to look or how to work all over again."}
+            ? "Orchestration IA sur mesure · 30 skills isolés par projet, mémoire de bugs & veille automatisée"
+            : "Tailored AI orchestration · 30 per-repo skills, bug memory & automated watch"}
         </p>
         <a
           href="#david-agent-skills"
@@ -172,42 +216,43 @@ export function MindWorkflowBanner() {
               new CustomEvent(OPEN_PROJECT_EVENT, { detail: { projectId: "david-agent-skills" } })
             );
           }}
-          className="text-xs font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="font-mono text-[11px] font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           david-agent-skills <span aria-hidden="true">↓</span>
         </a>
       </div>
 
-      {/* Desktop / Tablet SVG Diagram originating directly behind the Avatar's head (x=76, y=168) */}
+      {/* Desktop / Tablet SVG Diagram originating directly behind the Avatar's head (x=76, y=148) */}
       <svg
-        viewBox="0 0 800 172"
+        role="img"
+        viewBox="0 0 800 176"
         preserveAspectRatio="xMinYMid meet"
-        className="hidden md:block relative z-10 w-full h-[172px]"
+        className="hidden md:block relative z-10 w-full h-[176px]"
         aria-label={
           locale === "fr"
-            ? "Schéma interactif de routage des agents IA par projet"
-            : "Interactive per-project AI agent routing diagram"
+            ? "Schéma interactif de routage des agents IA et de la veille par contexte"
+            : "Interactive per-context AI agent and automated watch routing diagram"
         }
       >
         {/* Origin halo right behind David's head */}
         <circle
           cx="76"
-          cy="148"
+          cy="150"
           r="26"
           fill="none"
           stroke="rgba(200, 67, 31, 0.24)"
           strokeDasharray="3 3"
         />
-        <circle cx="76" cy="148" r="4" fill="#C8431F" />
+        <circle cx="76" cy="150" r="4" fill="#C8431F" />
 
-        {/* Curves from Head (76,148) -> 3 Project Contexts (x=140) */}
+        {/* Curves from Head (76,150) -> 4 Contexts (x=136) */}
         {WORKFLOW_CONTEXTS.map((ctxItem, idx) => {
           const isSelected = idx === activeIdx;
-          const cy = ctxItem.y - 12;
+          const cy = ctxItem.y - 10;
           return (
             <path
               key={`in-${ctxItem.id}`}
-              d={`M 76 148 C 102 ${cy + 22}, 116 ${cy}, 140 ${cy}`}
+              d={`M 76 150 C 102 ${cy + 22}, 114 ${cy}, 136 ${cy}`}
               fill="none"
               stroke={isSelected ? "#C8431F" : "rgba(22, 21, 20, 0.16)"}
               strokeWidth={isSelected ? 1.6 : 1.15}
@@ -215,14 +260,14 @@ export function MindWorkflowBanner() {
           );
         })}
 
-        {/* Curves from 3 Project Contexts (x=282) -> agent-router (336, 90) */}
+        {/* Curves from 4 Contexts (x=288) -> agent-router (336, 92) */}
         {WORKFLOW_CONTEXTS.map((ctxItem, idx) => {
           const isSelected = idx === activeIdx;
-          const cy = ctxItem.y - 12;
+          const cy = ctxItem.y - 10;
           return (
             <path
               key={`mid-${ctxItem.id}`}
-              d={`M 282 ${cy} C 308 ${cy}, 312 90, 336 90`}
+              d={`M 288 ${cy} C 310 ${cy}, 314 92, 336 92`}
               fill="none"
               stroke={isSelected ? "#C8431F" : "rgba(22, 21, 20, 0.16)"}
               strokeWidth={isSelected ? 1.6 : 1.15}
@@ -230,39 +275,46 @@ export function MindWorkflowBanner() {
           );
         })}
 
-        {/* Trunk from agent-router (448, 90) -> Live Readout Card (492, 90) */}
+        {/* Trunk from agent-router (450, 92) -> Live Readout Card (490, 92) */}
         <path
           ref={outPathRef}
-          d="M 448 90 L 492 90"
+          d="M 450 92 L 490 92"
           fill="none"
           stroke="#C8431F"
           strokeWidth="1.6"
         />
-        <circle ref={pulseRef} cx="468" cy="90" r="3.5" fill="#C8431F" opacity="0" />
+        <circle ref={pulseRef} cx="470" cy="92" r="3.5" fill="#C8431F" opacity="0" />
 
-        {/* Step 1: 3 Interactive Project Context Pills */}
+        {/* Step 1: 4 Interactive Context Pills */}
         {WORKFLOW_CONTEXTS.map((ctxItem, idx) => {
           const isSelected = idx === activeIdx;
-          const topY = ctxItem.y - 26;
+          const topY = ctxItem.y - 24;
           return (
             <g
               key={ctxItem.id}
-              transform={`translate(140, ${topY})`}
-              className="cursor-pointer"
+              transform={`translate(136, ${topY})`}
+              className="cursor-pointer outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[hsl(var(--accent))]"
               role="button"
               tabIndex={0}
               aria-label={ctxItem.pill[locale]}
               aria-pressed={isSelected}
+              onMouseEnter={() => triggerSelect(idx)}
               onClick={() => triggerSelect(idx)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
+                if (e.key === "Enter") {
+                  triggerSelect(idx);
+                } else if (e.key === " ") {
                   e.preventDefault();
+                }
+              }}
+              onKeyUp={(e) => {
+                if (e.key === " ") {
                   triggerSelect(idx);
                 }
               }}
             >
               <rect
-                width="142"
+                width="152"
                 height="28"
                 rx="6"
                 fill="#FAF8F3"
@@ -270,7 +322,7 @@ export function MindWorkflowBanner() {
                 strokeWidth={isSelected ? 1.5 : 1}
               />
               <text
-                x="71"
+                x="76"
                 y="18"
                 textAnchor="middle"
                 fill={isSelected ? "#161514" : "#524E46"}
@@ -284,12 +336,22 @@ export function MindWorkflowBanner() {
           );
         })}
 
-        {/* Step 2: Central agent-router Node */}
-        <g transform="translate(336, 72)">
-          <rect width="112" height="36" rx="7" fill="#161514" />
+        {/* Step 2: Central agent-router Node with legible label above */}
+        <text
+          x="393"
+          y="64"
+          textAnchor="middle"
+          fill="#857F74"
+          fontFamily="var(--font-geist-mono), monospace"
+          fontSize="9.5"
+        >
+          {locale === "fr" ? "routage auto" : "auto-routing"}
+        </text>
+        <g transform="translate(336, 74)">
+          <rect width="114" height="36" rx="7" fill="#161514" />
           <text
-            x="56"
-            y="17"
+            x="57"
+            y="22"
             textAnchor="middle"
             fill="#FAF8F3"
             fontFamily="var(--font-geist-mono), monospace"
@@ -298,15 +360,12 @@ export function MindWorkflowBanner() {
           >
             agent-router
           </text>
-          <text x="56" y="29" textAnchor="middle" fill="#FAF8F3" fontSize="8.5">
-            {locale === "fr" ? "Repère le projet" : "Identifies the project"}
-          </text>
         </g>
 
-        {/* Step 3: Live Context Inspector Card (explains clearly what happens!) */}
-        <g transform="translate(492, 24)">
+        {/* Step 3: Live Context Inspector Card */}
+        <g transform="translate(490, 26)">
           <rect
-            width="284"
+            width="288"
             height="128"
             rx="8"
             fill="#FAF8F3"
@@ -324,7 +383,7 @@ export function MindWorkflowBanner() {
           >
             {active.agentLine[locale]}
           </text>
-          <line x1="14" y1="38" x2="270" y2="38" stroke="#E8E4D9" />
+          <line x1="14" y1="38" x2="274" y2="38" stroke="#E8E4D9" />
 
           <text
             x="16"
@@ -333,7 +392,7 @@ export function MindWorkflowBanner() {
             fontFamily="var(--font-geist-mono), monospace"
             fontSize="10"
           >
-            {locale === "fr" ? "Ce que l’assistant charge" : "What the assistant loads"}
+            {locale === "fr" ? "Chargé automatiquement :" : "Loaded automatically:"}
           </text>
           <text
             x="16"
@@ -353,7 +412,7 @@ export function MindWorkflowBanner() {
             fontFamily="var(--font-geist-mono), monospace"
             fontSize="10"
           >
-            {locale === "fr" ? "Ce que ça change" : "What changes"}
+            {locale === "fr" ? "Garde-fou systématique :" : "Built-in safeguard:"}
           </text>
           <text
             x="16"
@@ -367,9 +426,9 @@ export function MindWorkflowBanner() {
         </g>
       </svg>
 
-      {/* Compact mobile layout with full-width readout card + curve rising from behind the portrait */}
-      <div className="md:hidden relative z-10 px-4 pt-3 pb-16 space-y-2">
-        <div className="grid grid-cols-3 gap-1.5">
+      {/* Compact mobile layout with 2x2 mode grid + full-width readout card */}
+      <div className="md:hidden relative z-10 px-4 pt-2.5 pb-16 space-y-2">
+        <div className="grid grid-cols-2 gap-1.5">
           {WORKFLOW_CONTEXTS.map((ctxItem, idx) => {
             const isSelected = idx === activeIdx;
             return (
@@ -379,7 +438,7 @@ export function MindWorkflowBanner() {
                 aria-pressed={isSelected}
                 onClick={() => setActiveIdx(idx)}
                 className={cn(
-                  "min-h-11 rounded-md border px-2 py-1 text-xs transition-colors",
+                  "min-h-10 rounded-md border px-2 py-1 font-mono text-[11px] transition-colors",
                   isSelected
                     ? "border-[hsl(var(--accent))] bg-card text-foreground font-medium"
                     : "border-border bg-card/80 text-muted-foreground"
@@ -391,14 +450,10 @@ export function MindWorkflowBanner() {
           })}
         </div>
 
-        <div className="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs leading-relaxed space-y-0.5">
-          <p className="text-foreground font-medium">
-            <code>agent-router</code>
-            {locale === "fr" ? " repère le projet" : " identifies the project"}
-          </p>
-          <p className="text-foreground">{active.agentLine[locale]}</p>
+        <div className="w-full rounded-lg border border-border bg-card px-3 py-2 font-mono text-[11px] leading-relaxed space-y-0.5">
+          <p className="text-foreground font-medium">{active.agentLine[locale]}</p>
           <p className="text-muted-foreground">{active.loadedLine[locale]}</p>
-          <p className="text-foreground">{active.gateLine[locale]}</p>
+          <p className="text-[hsl(var(--accent))]">{active.gateLine[locale]}</p>
         </div>
       </div>
 

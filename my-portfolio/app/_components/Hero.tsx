@@ -162,11 +162,13 @@ export const Hero = () => {
               <span>
                 {locale === "fr" ? (
                   <>
-                    Co-créateur de <strong className="font-semibold">MathsManager</strong>
+                    Co-créateur de <strong className="font-semibold">MathsManager</strong>{" "}
+                    <span className="text-muted-foreground">(14 000+ exercices)</span>
                   </>
                 ) : (
                   <>
-                    Co-creator of <strong className="font-semibold">MathsManager</strong>
+                    Co-creator of <strong className="font-semibold">MathsManager</strong>{" "}
+                    <span className="text-muted-foreground">(14,000+ exercises)</span>
                   </>
                 )}
               </span>
