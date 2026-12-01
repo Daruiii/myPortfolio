@@ -1,13 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { FaChevronRight } from "react-icons/fa";
-import { Section } from "@/app/_components/Section";
-import { MotionWrapper } from "@/app/_components/MotionWrapper";
+import { ChapterBreak } from "@/app/_components/Section";
 import { TechBadge } from "@/app/_components/TechBadge";
+import { ChevronDownStrokeIcon } from "@/app/_components/StrokeIcons";
 import { useLanguage } from "@/app/_context/LanguageContext";
 import { PORTFOLIO_DATA } from "@/app/_data/portfolio";
-import { cn } from "@/lib/utils";
 
 function ScannableBullet({ text }: { text: string }) {
   const colonIdx = text.indexOf(":");
@@ -16,7 +14,7 @@ function ScannableBullet({ text }: { text: string }) {
     const tail = text.slice(colonIdx + 1).trim();
     return (
       <span>
-        <strong className="font-semibold text-primary">{head} :</strong> {tail}
+        <strong className="font-semibold text-foreground">{head} :</strong> {tail}
       </span>
     );
   }
@@ -28,200 +26,165 @@ export const EducationAndExperiences = () => {
   const t = PORTFOLIO_DATA[locale];
 
   return (
-    <Section className="w-full space-y-10">
-      {/* 1. Scannable Chronological Experience Timeline */}
-      <div className="space-y-4">
-        <h2 className="font-caption font-bold text-3xl sm:text-4xl text-primary">
-          {t.sections.experienceTitle}
-        </h2>
+    <>
+      {/* 1. Professional Experience Spine (Lydia Solutions, Officéo, Tessi GED) */}
+      <div id="experience" className="rule-row scroll-mt-16">
+        <section className="spine" aria-labelledby="experience-heading">
+          <div className="px-4 sm:px-6 py-4 border-b border-border flex items-baseline justify-between gap-3">
+            <h2
+              id="experience-heading"
+              className="text-lg font-semibold tracking-tight text-foreground"
+            >
+              {t.sections.experienceTitle}
+            </h2>
+            <span className="font-mono text-xs text-muted-foreground">2022 – 2027</span>
+          </div>
 
-        <div className="relative pl-6 sm:pl-8 before:absolute before:left-[9px] sm:before:left-[11px] before:top-3 before:bottom-3 before:w-px before:bg-border space-y-4">
-          {t.experiences.map((exp, idx) => {
-            const isCurrent = idx === 0;
-            const quickBullets = exp.shortHighlights ?? exp.highlights;
-
-            return (
-              <MotionWrapper key={exp.id}>
-                <article className="relative rounded-xl border border-border bg-card/75 p-4 sm:p-5">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "absolute -left-[21px] sm:-left-[27px] top-6 size-3 rounded-full border-2",
-                      isCurrent
-                        ? "bg-emerald-400 border-background ring-4 ring-emerald-400/15"
-                        : "bg-popover border-muted-foreground"
-                    )}
-                  />
-
-                  <div className="grid grid-cols-1 lg:grid-cols-[225px_1fr] gap-4 items-start">
-                    {/* Left Meta Column */}
-                    <div className="space-y-2">
-                      <div className="flex items-start gap-2.5">
+          <div className="divide-y divide-border/70">
+            {t.experiences.map((exp) => {
+              const quickBullets = exp.shortHighlights ?? exp.highlights;
+              return (
+                <article key={exp.id} className="px-4 sm:px-6 py-5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="size-6 rounded-md border border-border bg-popover p-0.5 inline-flex items-center justify-center shrink-0 overflow-hidden">
                         <Image
                           src={exp.logo}
                           alt=""
-                          width={36}
-                          height={36}
-                          className="size-8 rounded-lg bg-primary object-contain p-0.5 shrink-0"
+                          width={22}
+                          height={22}
+                          className="size-full object-contain rounded-[3px]"
                         />
-                        <div className="min-w-0">
-                          <h3 className="text-sm sm:text-base font-semibold text-primary leading-snug">
-                            {exp.companyUrl ? (
-                              <a
-                                href={exp.companyUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="hover:underline underline-offset-2"
-                              >
-                                {exp.company}
-                              </a>
-                            ) : (
-                              exp.company
-                            )}
-                          </h3>
-                          <p className="text-xs font-medium text-foreground mt-0.5">
-                            {exp.role}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap lg:flex-col gap-1 text-xs text-muted-foreground tabular-nums">
-                        <span className="inline-flex self-start rounded-md bg-popover border border-border px-2 py-0.5 font-mono text-[11px] text-primary/90">
-                          {exp.period}
-                        </span>
-                        <span className="px-0.5">{exp.location}</span>
-                      </div>
-                    </div>
-
-                    {/* Right Fast-Scan Column */}
-                    <div className="space-y-2.5">
-                      <p className="text-sm font-medium leading-snug text-foreground">
-                        {exp.summary}
-                      </p>
-
-                      <ul className="space-y-1.5 text-xs sm:text-[13px] leading-snug text-foreground/90">
-                        {quickBullets.map((item, i) => (
-                          <li key={i} className="flex items-start gap-2">
-                            <span
-                              aria-hidden="true"
-                              className="mt-1.5 size-1.5 rounded-full bg-primary/70 shrink-0"
-                            />
-                            <ScannableBullet text={item} />
-                          </li>
-                        ))}
-                      </ul>
-
-                      {/* Full detailed engineering bullets preserved in <details> (searchable via Cmd+F) */}
-                      <details className="group rounded-lg border border-border/80 bg-popover/60 px-3 py-1.5 text-xs">
-                        <summary className="list-none cursor-pointer flex items-center gap-2 font-mono text-[11px] text-muted-foreground hover:text-primary transition-colors [&::-webkit-details-marker]:hidden">
-                          <FaChevronRight
-                            size={9}
-                            aria-hidden="true"
-                            className="transition-transform duration-200 group-open:rotate-90 text-primary/80 shrink-0"
-                          />
-                          <span>
-                            {locale === "fr"
-                              ? "Détail technique des chantiers"
-                              : "Detailed engineering scope"}
-                          </span>
-                        </summary>
-                        <ul className="mt-2 pt-2 border-t border-border/60 space-y-1.5 text-xs leading-relaxed text-foreground/85 list-disc pl-4">
-                          {exp.highlights.map((item, i) => (
-                            <li key={i}>{item}</li>
-                          ))}
-                        </ul>
-                      </details>
-
-                      <ul
-                        className="flex flex-wrap gap-1.5 pt-0.5"
-                        aria-label={t.sections.technologiesUsed}
-                      >
-                        {exp.technologies.map((tech) => (
-                          <li key={tech}>
-                            <TechBadge name={tech} />
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </article>
-              </MotionWrapper>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 2. Compact 3-Column Education Strip */}
-      <div className="space-y-3.5">
-        <h2 className="font-caption font-bold text-2xl sm:text-3xl text-primary">
-          {t.sections.educationTitle}
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-          {t.educations.map((edu, idx) => {
-            const isCurrent = idx === 0;
-            return (
-              <MotionWrapper key={edu.id} className="h-full">
-                <article
-                  className={cn(
-                    "h-full rounded-xl border p-4 flex flex-col justify-between gap-2",
-                    isCurrent
-                      ? "border-primary/35 bg-card/90"
-                      : "border-border bg-card/60"
-                  )}
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        {edu.logo && (
-                          <Image
-                            src={edu.logo}
-                            alt=""
-                            width={26}
-                            height={26}
-                            className="size-6 rounded-md bg-primary object-contain p-0.5 shrink-0"
-                          />
-                        )}
-                        <span className="font-semibold text-sm text-primary">
-                          {edu.institutionUrl ? (
-                            <a
-                              href={edu.institutionUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="hover:underline underline-offset-2"
-                            >
-                              {edu.institution}
-                            </a>
-                          ) : (
-                            edu.institution
-                          )}
-                        </span>
-                      </div>
-
-                      <span className="rounded bg-popover border border-border px-2 py-0.5 font-mono text-[10.5px] text-muted-foreground tabular-nums">
-                        {edu.period}
                       </span>
-                    </div>
-
-                    <div>
-                      <h3 className="text-sm font-semibold text-primary leading-snug">
-                        {edu.degree}
+                      <h3 className="text-sm font-semibold text-foreground">
+                        {exp.companyUrl ? (
+                          <a
+                            href={exp.companyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:underline underline-offset-2"
+                          >
+                            {exp.company}
+                          </a>
+                        ) : (
+                          exp.company
+                        )}{" "}
+                        <span className="font-normal text-muted-foreground">
+                          · {exp.role}
+                        </span>
                       </h3>
-                      <p className="text-xs font-mono text-emerald-400/90 mt-0.5">
-                        {edu.field} · {edu.location}
-                      </p>
                     </div>
 
-                    <p className="text-xs leading-snug text-muted-foreground">
-                      {edu.cvLine}
-                    </p>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {exp.period}
+                    </span>
                   </div>
+
+                  <ul className="space-y-1.5 pl-5 list-disc text-sm text-muted-foreground leading-relaxed">
+                    {quickBullets.map((item, idx) => (
+                      <li key={idx}>
+                        <ScannableBullet text={item} />
+                      </li>
+                    ))}
+                  </ul>
+
+                  <details className="group text-xs pt-0.5">
+                    <summary className="list-none cursor-pointer inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors [&::-webkit-details-marker]:hidden">
+                      <ChevronDownStrokeIcon className="size-3.5 transition-transform duration-200 group-open:rotate-180 shrink-0" />
+                      <span>
+                        {locale === "fr"
+                          ? "Détail technique des chantiers"
+                          : "Detailed engineering scope"}
+                      </span>
+                    </summary>
+                    <ul className="mt-2 pl-5 list-disc space-y-1 text-xs text-muted-foreground leading-relaxed">
+                      {exp.highlights.map((item, i) => (
+                        <li key={i}>{item}</li>
+                      ))}
+                    </ul>
+                  </details>
+
+                  <ul
+                    className="flex flex-wrap gap-1 pt-1"
+                    aria-label={t.sections.technologiesUsed}
+                  >
+                    {exp.technologies.map((tech) => (
+                      <li key={tech}>
+                        <TechBadge name={tech} />
+                      </li>
+                    ))}
+                  </ul>
                 </article>
-              </MotionWrapper>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
-    </Section>
+
+      <ChapterBreak />
+
+      {/* 2. Education Spine with Official ESGI & ETNA Logos */}
+      <div id="education" className="rule-row scroll-mt-16">
+        <section className="spine" aria-labelledby="education-heading">
+          <div className="px-4 sm:px-6 py-4 border-b border-border flex items-baseline justify-between gap-3">
+            <h2
+              id="education-heading"
+              className="text-lg font-semibold tracking-tight text-foreground"
+            >
+              {t.sections.educationTitle}
+            </h2>
+            <span className="font-mono text-xs text-muted-foreground">2021 – 2027</span>
+          </div>
+
+          <div className="divide-y divide-border/70">
+            {t.educations.map((edu) => (
+              <article
+                key={edu.id}
+                className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2.5">
+                    {edu.logo && (
+                      <span
+                        className={
+                          edu.id === "etna"
+                            ? "h-6 w-10 rounded-md border border-border bg-white inline-flex items-center justify-center shrink-0 overflow-hidden"
+                            : "size-6 rounded-md border border-border bg-popover p-0.5 inline-flex items-center justify-center shrink-0 overflow-hidden"
+                        }
+                      >
+                        <Image
+                          src={edu.logo}
+                          alt=""
+                          width={22}
+                          height={22}
+                          className={
+                            edu.id === "etna"
+                              ? "size-9 max-w-none shrink-0 object-contain"
+                              : "size-full object-contain"
+                          }
+                        />
+                      </span>
+                    )}
+                    <h3 className="text-sm font-semibold text-foreground">
+                      {edu.degree}{" "}
+                      <span className="font-normal text-muted-foreground">
+                        · {edu.institution}
+                      </span>
+                    </h3>
+                  </div>
+                  <p className="text-xs text-muted-foreground sm:pl-[34px]">
+                    {edu.cvLine}
+                  </p>
+                </div>
+
+                <span className="font-mono text-xs text-muted-foreground shrink-0 sm:pl-4">
+                  {edu.period}
+                </span>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
+    </>
   );
 };

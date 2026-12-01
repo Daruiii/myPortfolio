@@ -13,13 +13,13 @@ export default function CvPage() {
   const cvProjects = t.projects.filter((p) => p.showOnCv);
 
   return (
-    <div className="min-h-screen bg-neutral-900 print:bg-white py-6 px-3 sm:px-6 print:p-0">
+    <div className="min-h-screen bg-background print:bg-white py-6 px-3 sm:px-6 print:p-0">
       {/* Top interactive bar (hidden when printing to PDF) */}
       <div className="print:hidden max-w-[210mm] mx-auto mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-2.5 text-foreground">
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="text-xs sm:text-sm font-medium text-primary hover:underline underline-offset-4"
+            className="text-xs sm:text-sm font-medium text-foreground hover:underline underline-offset-4"
           >
             ← {t.nav.backToPortfolio}
           </Link>

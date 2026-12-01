@@ -3,49 +3,52 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   :root {
-    --background: 220 14% 14%;
-    --foreground: 220 14% 82%;
-    --muted: 220 13% 20%;
-    --muted-foreground: 220 11% 69%;
-    --popover: 220 15% 11%;
-    --popover-foreground: 220 14% 88%;
-    --card: 220 14% 17%;
-    --card-foreground: 220 14% 84%;
-    --border: 220 10% 25%;
-    --input: 220 10% 26%;
-    --primary: 220 18% 93%;
-    --primary-foreground: 220 16% 14%;
-    --secondary: 220 11% 23%;
-    --secondary-foreground: 220 14% 90%;
-    --accent: 220 13% 29%;
-    --accent-foreground: 220 16% 95%;
+    /* Warm Editorial Ivory, Deep Carbon Ink & Single Vermilion Accent (#C8431F) */
+    --background: 42 29% 94%;
+    --foreground: 30 5% 8%;
+    --muted: 40 26% 91%;
+    --muted-foreground: 36 8% 30%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 30 5% 8%;
+    --card: 42 36% 97%;
+    --card-foreground: 30 5% 8%;
+    --border: 39 18% 84%;
+    --input: 39 18% 82%;
+    --primary: 30 5% 8%;
+    --primary-foreground: 42 36% 97%;
+    --secondary: 40 26% 91%;
+    --secondary-foreground: 30 5% 8%;
+    --accent: 13 73% 45%;
+    --accent-foreground: 42 36% 97%;
     --destructive: 3 89% 50%;
     --destructive-foreground: 0 0% 100%;
-    --ring: 220 16% 86%;
+    --ring: 13 73% 45%;
     --radius: 0.5rem;
   }
 }
 
 ::-webkit-scrollbar {
-  width: 5px;
+  width: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: hsl(220 15% 11%);
+  background: hsl(42 29% 94%);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(220 10% 32%);
+  background: hsl(38 14% 72%);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(220 10% 44%);
+  background: hsl(36 12% 56%);
 }
 
 @layer base {
@@ -54,17 +57,44 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    font-variant-numeric: tabular-nums;
     overflow-x: clip;
   }
 }
 
-/* Native modal dialog scroll containment (modern-web-guidance: dialog) */
+/* Single-Spine Architectural Grid Primitives */
+.rule-row {
+  width: 100%;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.spine {
+  max-width: 52rem; /* 832px = 208 * 4px */
+  margin-inline: auto;
+  border-left: 1px solid hsl(var(--border));
+  border-right: 1px solid hsl(var(--border));
+  background-color: hsl(var(--card));
+}
+
+.hatch-sep {
+  height: 24px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgb(22 21 20 / 0.045) 4px,
+    rgb(22 21 20 / 0.045) 5px
+  );
+}
+
+/* Native modal dialog scroll containment (modern-web-guidance: dialog & prevent-page-scroll-under-modal-dialog) */
 dialog:modal {
   overscroll-behavior: contain;
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.82);
+  background: rgb(22 21 20 / 0.52);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;

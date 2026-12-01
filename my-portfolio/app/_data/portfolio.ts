@@ -26,11 +26,17 @@ export interface ProjectEntry {
   period: string;
   teamSize: number;
   teamPartner?: string;
+  teamPartnerUrl?: string;
   teamTooltip: string;
   logo?: string;
   statusText?: string;
   keyMetrics?: string[];
-  lead: string;
+  story: {
+    context: string;
+    takeaway: string;
+    detail: string;
+  };
+  useCases?: { audience: string; description: string }[];
   highlights: string[];
   technicalDetails: string[];
   cvSummary: string[];
@@ -40,6 +46,7 @@ export interface ProjectEntry {
   secondaryUrl?: string;
   secondaryLabel?: string;
   githubUrl?: string;
+  additionalSource?: { url: string; label: string };
   visualKind: "media" | "agent-skills-flow";
   media?: MediaItem[];
   showOnCv: boolean;
@@ -232,11 +239,11 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
       skillsSubtitle:
         "Filtre par univers pour voir quelles briques tournent sur quel produit, ou clique une techno pour lire son usage concret.",
       skillRealms: [
-        { id: "all", label: "Tout voir" },
-        { id: "lydia", label: "Fintech (Lydia)" },
-        { id: "mathsmanager", label: "SaaS (MathsManager)" },
-        { id: "video-ai", label: "Vidéo, Desktop & IA" },
-        { id: "mobile", label: "Mobile & PWA" },
+        { id: "all", label: "Tout" },
+        { id: "lydia", label: "Lydia" },
+        { id: "mathsmanager", label: "MathsManager" },
+        { id: "video-ai", label: "Vidéo & IA" },
+        { id: "mobile", label: "Mobile" },
       ],
       technologiesUsed: "Stack technique",
       practicesLabel: "Pratiques clés",
@@ -266,33 +273,44 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         id: "maths-manager",
         layout: "featured",
         name: "MathsManager",
-        tagline:
-          "Plateforme d’exercices, de devoirs sur mesure et d’entraînement guidé du lycée à la prépa",
+        tagline: "Des exercices et des devoirs de maths, du lycée à la prépa",
         period: "Mars 2024 – présent",
         teamSize: 2,
         teamPartner: "Maxime",
         teamTooltip: "En duo avec Maxime",
         logo: "/images/logo/mathsManagerIconV2.svg",
-        statusText: "En production · v0.28",
-        keyMetrics: [
-          "11 500+ exercices LaTeX",
-          "1 200+ commits",
-          "Portail partenaire marque blanche",
+        statusText: "En production",
+        story: {
+          context: "MathsManager est une plateforme de maths du lycée à la prépa.",
+          takeaway: "Maxime apporte son expérience de prof et je développe la plateforme",
+          detail: " autour des besoins des enseignants et des élèves.",
+        },
+        useCases: [
+          {
+            audience: "Pour les profs",
+            description: "D’un PDF ou d’une photo à des exercices réutilisables et à un devoir prêt à imprimer.",
+          },
+          {
+            audience: "Pour les élèves",
+            description: "Des khôlles à l’écrit ou à l’oral avec un tuteur IA qui donne des indices et un bilan noté.",
+          },
+          {
+            audience: "Pour les organismes",
+            description: "Un portail pour préparer cours et stages sous leur propre identité.",
+          },
         ],
-        lead:
-          "Banque d’exercices corrigés et atelier quotidien des profs de maths, du lycée à la prépa : import PDF, devoirs sur mesure, impression LaTeX et suivi des copies.",
         highlights: [
           "Côté prof : import PDF ou photo, création de DS/DM en quelques clics et PDF prêt à distribuer.",
-          "Côté élève : khôlles et parcours guidés par l’IA (un indice, jamais la solution brute) + copie en photo.",
+          "Côté élève : khôlles avec indices, copie en photo et bilan de fin de séance.",
           "Marque blanche : portail partenaire isolé permettant à un organisme d’opérer sous son identité.",
         ],
         technicalDetails: [
           "Refonte d’une V1 Blade/Alpine (vendue en 2024) vers Laravel 12, Inertia 2, React 19 et TypeScript strict.",
           "Édition mathématique en direct (KaTeX, MathLive, CodeMirror), conversion Mathpix et service serveur dédié de compilation PDF LaTeX à modèles.",
-          "Abonnements Stripe conformes au droit de la consommation (consentement horodaté, rétractation au prorata) et portail partenaire verrouillé par liste blanche de routes sans partage de données élèves.",
+          "Portail partenaire isolé, avec des routes autorisées vérifiées par des tests et une synchronisation du catalogue sans données élèves.",
         ],
         cvSummary: [
-          "SaaS EdTech en production (Laravel 12, React 19, TypeScript, Inertia 2) autour de 11 500+ exercices LaTeX : multi-profs, constructeur de devoirs, compilation PDF LaTeX, khôlles/parcours IA et facturation Stripe.",
+          "Plateforme en production (Laravel, React, TypeScript, Inertia) : import PDF ou photo vers une banque privée, création et impression de devoirs, khôlles avec un tuteur IA.",
           "Architecture portail partenaire en marque blanche : instance isolée, liste blanche de routes vérifiée par tests et synchronisation du catalogue sans données élèves.",
         ],
         technologies: [
@@ -307,17 +325,9 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           "Playwright",
         ],
         liveUrl: "https://mathsmanager.fr/home",
-        liveLabel: "Découvrir mathsmanager.fr",
+        liveLabel: "mathsmanager.fr",
         visualKind: "media",
         media: [
-          {
-            type: "video",
-            src: "/videos/mathsmanager-pub-9x16.mp4",
-            poster: "/images/projects/MathsManager/pub-9x16-poster.jpg",
-            alt: "MathsManager : import PDF et création de devoir",
-            mutedLoop: false,
-            caption: "Spot 9:16 « De la feuille au devoir »",
-          },
           {
             type: "video",
             src: "/videos/mathsmanager-teaser-16x9.mp4",
@@ -326,53 +336,14 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
             mutedLoop: true,
             caption: "Teaser produit (version antérieure de l’interface, refonte vidéo en cours)",
           },
-        ],
-        showOnCv: true,
-      },
-      {
-        id: "hestia",
-        layout: "row",
-        name: "HESTIA (NASA Space Apps)",
-        tagline: "Station médicale et suivi des vivres hors-ligne pour un équipage sur Mars",
-        period: "Novembre 2026",
-        teamSize: 2,
-        teamPartner: "Massinissa",
-        teamTooltip: "En duo avec Massinissa",
-        logo: "/images/logo/hestiaLogo.svg",
-        statusText: "Hackathon 48 h · 100 % offline",
-        lead:
-          "Station médicale et suivi des rations 100 % hors-ligne pour un équipage sur Mars soumis à 40 minutes de délai radio vers la Terre.",
-        highlights: [
-          "Santé équipage : bilan sur mobile relié à une silhouette en 8 zones et protocoles d’urgence à bord.",
-          "Autonomie & stocks : comptage photo par IA locale et simulateur de survie à 5 paramètres.",
-        ],
-        technicalDetails: [
-          "Serveur local FastAPI + SQLite, station desktop Tauri 2 + React, web-app mobile sur Wi-Fi local et constantes issues des rapports NASA-STD-3001 et Curiosity RAD.",
-          "Vision embarquée : comptage zero-shot via Ollama (Qwen2.5-VL) retenu en 48 h faute de dataset annoté. Après mesure de ses limites (19,4 s à froid, boîtes empilées 2×2), ajout d’un score de plausibilité en code et d’une confirmation humaine systématique (qu’un détecteur type YOLO remplacerait en production).",
-        ],
-        cvSummary: [
-          "Station santé et stock 100 % offline pour mission martienne (FastAPI, SQLite, Tauri 2, React, données NASA-STD-3001).",
-          "Comptage photo local via Ollama (Qwen2.5-VL) encadré par contrôle de plausibilité, validation humaine et règles médicales déterministes.",
-        ],
-        technologies: [
-          "FastAPI",
-          "Python",
-          "Tauri 2",
-          "React",
-          "TypeScript",
-          "SQLite",
-          "Ollama (Qwen2.5-VL)",
-        ],
-        githubUrl: "https://github.com/massinissabencherif/nasa",
-        visualKind: "media",
-        media: [
           {
             type: "video",
-            src: "/videos/hestia-30s.mp4",
-            poster: "/images/projects/Hestia/st-crew.png",
-            alt: "Film de démonstration HESTIA en 30 secondes",
-            mutedLoop: false,
-            caption: "Film de présentation 30 s réalisé pour le NASA Space Apps Challenge",
+            src: "/videos/mathsmanager-pub-9x16.mp4",
+            poster: "/images/projects/MathsManager/pub-9x16-poster.jpg",
+            alt: "MathsManager : import PDF et création de devoir",
+            mutedLoop: true,
+            hasAudio: true,
+            caption: "Spot 9:16 « De la feuille au devoir »",
           },
         ],
         showOnCv: true,
@@ -381,14 +352,17 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         id: "david-video-motor",
         layout: "row",
         name: "david-video-motor",
-        tagline: "Moteur personnel de vidéos produit, publicités et guides UI générés en code",
+        tagline: "Des vidéos de démonstration à partir de mes applications",
         period: "Octobre 2026 – présent",
         teamSize: 1,
         teamTooltip: "Projet solo",
         logo: "/images/logo/videoMotorLogo.svg",
         statusText: "Outil interne · Multi-formats",
-        lead:
-          "Studio vidéo en code générant pubs 9:16, teasers 16:9 et boucles UI directement depuis les vraies interfaces de mes projets.",
+        story: {
+          context: "Je voulais montrer mes applications en action et pouvoir refaire une vidéo quand l’interface change.",
+          takeaway: "J’ai créé un moteur qui capture les vrais écrans et monte les vidéos en code",
+          detail: ". Il compose les zooms, le curseur et le son. Je prépare aussi une veille avec Apify pour trouver des accroches et des rythmes à tester.",
+        },
         highlights: [
           "Multi-formats : pubs sociales, teasers produit, motion esport et démos spatiales en 60 fps.",
           " Précision frame : caméra calée sur le DOM (boxes.json) et mixage audio normalisé à -16 LUFS.",
@@ -430,49 +404,20 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         showOnCv: false,
       },
       {
-        id: "david-agent-skills",
-        layout: "row",
-        name: "david-agent-skills",
-        tagline: "Environnement versionné de routage, de règles et de mémoire de bugs pour agents IA",
-        period: "Juillet 2026 – présent",
-        teamSize: 1,
-        teamTooltip: "Projet solo",
-        logo: "/images/logo/agentSkillsLogo.svg",
-        statusText: "30 skills · Multi-agents",
-        lead:
-          "Système versionné qui route les bonnes règles, wikis d’architecture et mémoires de debug vers Claude Code, Codex et Gemini.",
-        highlights: [
-          "Isolation par dépôt : routage strict entre fintech, SaaS perso, moteur vidéo et projets école.",
-          "30 skills & mémoire : revues front, anti-vibecode, audit sécu et bugs indexés par niveau de preuve.",
-        ],
-        technicalDetails: [
-          "Installation par liens symboliques (install.sh) et diagnostic d’intégrité (doctor.sh) vers ~/.claude, ~/.codex et ~/.gemini.",
-          "Chargement progressif (règles courtes permanentes, skill ciblé, références à la demande) et journal experience-log gradué par niveau de preuve (observed → tested → confirmed).",
-        ],
-        cvSummary: [],
-        technologies: [
-          "MCP",
-          "Claude Code",
-          "OpenAI Codex",
-          "Gemini",
-          "Shell",
-          "Markdown Specs",
-        ],
-        visualKind: "agent-skills-flow",
-        showOnCv: false,
-      },
-      {
         id: "matchday",
         layout: "row",
         name: "MatchDay",
-        tagline: "Calendrier, scores et alertes mobile et Chrome pour ses clubs esport favoris",
+        tagline: "Les matchs de tes équipes esport au même endroit",
         period: "2023 – fév. 2026",
         teamSize: 1,
         teamTooltip: "Projet solo",
         logo: "/images/logo/MatchDayLogo.png",
         statusText: "+100 testeurs Play Store",
-        lead:
-          "App mobile (Expo SDK 54) et extension Chrome suivant les matchs, scores et replays de ses rosters esport favoris (KC, M8, Vitality, G2, T1).",
+        story: {
+          context: "Je voulais suivre mes équipes esport sans jongler entre les calendriers et les résultats.",
+          takeaway: "J’ai commencé par une extension Chrome, puis créé une app",
+          detail: " qui réunit scores, replays et alertes avant les matchs. La refonte prépare les pronostics entre amis.",
+        },
         highlights: [
           "Expérience fan : +100 testeurs Play Store, thème aux couleurs du club et alertes 5 min avant match.",
           "Refonte 2026 : socle TypeScript / React 19 préparé pour une V2 de ligues de pronostics entre amis.",
@@ -496,6 +441,10 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           "https://chromewebstore.google.com/detail/matchday/hmoljemfdhjcihlpahocmmgcgmjjgall?hl=fr",
         secondaryLabel: "Extension Chrome",
         githubUrl: "https://github.com/Daruiii/MatchDay-App",
+        additionalSource: {
+          url: "https://github.com/Daruiii/MatchDay-Ext",
+          label: "Code de l’extension",
+        },
         visualKind: "media",
         media: [
           {
@@ -507,41 +456,113 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
             hasAudio: true,
             caption: "Pub 60 fps : sélection club, bouton live Twitch, plongée stade et thèmes dynamiques",
           },
+        ],
+        showOnCv: true,
+      },
+      {
+        id: "hestia",
+        layout: "row",
+        name: "HESTIA (NASA Space Apps)",
+        tagline: "Un outil de bord pour suivre la santé et les réserves sur Mars",
+        period: "Novembre 2026",
+        teamSize: 2,
+        teamPartner: "Massinissa",
+        teamPartnerUrl: "https://github.com/massinissabencherif",
+        teamTooltip: "En duo avec Massinissa",
+        logo: "/images/logo/hestiaLogo.svg",
+        statusText: "Hackathon 48 h · 100 % offline",
+        story: {
+          context: "Sur Mars, un équipage doit pouvoir faire le point sur sa santé et ses réserves sans attendre la Terre.",
+          takeaway: "Avec Massinissa, j’ai prototypé un poste de bord hors ligne en 48 heures",
+          detail: ". L’équipage fait son bilan sur mobile et vérifie le comptage des vivres proposé à partir d’une photo.",
+        },
+        highlights: [
+          "Santé équipage : bilan sur mobile relié à une silhouette en 8 zones et protocoles d’urgence à bord.",
+          "Autonomie & stocks : comptage photo par IA locale et simulateur de survie à 5 paramètres.",
+        ],
+        technicalDetails: [
+          "Serveur local FastAPI + SQLite, station desktop Tauri 2 + React, web-app mobile sur Wi-Fi local et constantes issues des rapports NASA-STD-3001 et Curiosity RAD.",
+          "Vision embarquée : comptage zero-shot via Ollama (Qwen2.5-VL) retenu en 48 h faute de dataset annoté. Après mesure de ses limites (19,4 s à froid, boîtes empilées 2×2), ajout d’un score de plausibilité en code et d’une confirmation humaine systématique (qu’un détecteur type YOLO remplacerait en production).",
+        ],
+        cvSummary: [
+          "Station santé et stock 100 % offline pour mission martienne (FastAPI, SQLite, Tauri 2, React, données NASA-STD-3001).",
+          "Comptage photo local via Ollama (Qwen2.5-VL) encadré par contrôle de plausibilité, validation humaine et règles médicales déterministes.",
+        ],
+        technologies: [
+          "FastAPI",
+          "Python",
+          "Tauri 2",
+          "React",
+          "TypeScript",
+          "SQLite",
+          "Ollama (Qwen2.5-VL)",
+        ],
+        secondaryUrl: "https://www.spaceappschallenge.org/2026/challenges/health-monitoring-software/",
+        secondaryLabel: "Défi NASA Space Apps 2026",
+        githubUrl: "https://github.com/massinissabencherif/nasa",
+        visualKind: "media",
+        media: [
           {
-            type: "image",
-            src: "/images/projects/MatchDayApp/1.png",
-            alt: "MatchDay mobile : prochains matchs",
-          },
-          {
-            type: "image",
-            src: "/images/projects/MatchDayApp/2.png",
-            alt: "MatchDay mobile : choix des équipes",
-          },
-          {
-            type: "image",
-            src: "/images/projects/MatchDayApp/3.png",
-            alt: "MatchDay mobile : détails de tournoi",
-          },
-          {
-            type: "image",
-            src: "/images/projects/MatchDayExt/MatchDayExt.png",
-            alt: "MatchDay : extension Chrome",
+            type: "video",
+            src: "/videos/hestia-30s.mp4",
+            poster: "/images/projects/Hestia/st-crew.png",
+            alt: "Film de démonstration HESTIA en 30 secondes",
+            mutedLoop: false,
+            caption: "Film de présentation 30 s réalisé pour le NASA Space Apps Challenge",
           },
         ],
         showOnCv: true,
       },
       {
+        id: "david-agent-skills",
+        layout: "row",
+        name: "david-agent-skills",
+        tagline: "Mes méthodes de travail pour Claude, Codex et Gemini",
+        period: "Juillet 2026 – présent",
+        teamSize: 1,
+        teamTooltip: "Projet solo",
+        logo: "/images/logo/agentSkillsLogo.svg",
+        statusText: "30 skills · Multi-agents",
+        story: {
+          context: "À chaque changement de projet ou d’assistant IA, je devais réexpliquer où chercher et comment travailler.",
+          takeaway: "J’ai réuni mes méthodes dans un dépôt partagé par Claude, Codex et Gemini",
+          detail: ". Sur MathsManager, agent-router leur indique où trouver les règles et les correctifs déjà vérifiés.",
+        },
+        highlights: [
+          "Isolation par dépôt : routage strict entre fintech, SaaS perso, moteur vidéo et projets école.",
+          "30 skills & mémoire : revues front, anti-vibecode, audit sécu et bugs indexés par niveau de preuve.",
+        ],
+        technicalDetails: [
+          "Installation par liens symboliques (install.sh) et diagnostic d’intégrité (doctor.sh) vers ~/.claude, ~/.codex et ~/.gemini.",
+          "Chargement progressif (règles courtes permanentes, skill ciblé, références à la demande) et journal experience-log gradué par niveau de preuve (observed → tested → confirmed).",
+        ],
+        cvSummary: [],
+        technologies: [
+          "MCP",
+          "Claude Code",
+          "OpenAI Codex",
+          "Gemini",
+          "Shell",
+          "Markdown Specs",
+        ],
+        visualKind: "agent-skills-flow",
+        showOnCv: false,
+      },
+      {
         id: "akai-ito",
         layout: "row",
         name: "Akai Ito",
-        tagline: "Jeu vidéo narratif mobile sur mesure installé en Progressive Web App",
+        tagline: "Jeu narratif créé pour un anniversaire",
         period: "Sept. – nov. 2025",
         teamSize: 1,
         teamTooltip: "Projet solo",
         logo: "/images/logo/AkaiItoLogo.png",
         statusText: "PWA · Phaser.js",
-        lead:
-          "Jeu mobile narratif sur mesure installé en PWA : scènes illustrées, énigmes et mini-jeux tactiles à déblocage programmé.",
+        story: {
+          context: "Je voulais offrir une histoire à découvrir au fil des jours, comme cadeau d’anniversaire.",
+          takeaway: "J’ai créé un jeu qui s’installe sur mobile depuis le navigateur",
+          detail: ". Les chapitres alternent scènes illustrées, énigmes et mini-jeux. Une notification annonce le prochain déblocage.",
+        },
         highlights: [
           "Gameplay tactile : mini-jeux 2D originaux sous Phaser.js jouables dans le navigateur mobile.",
           "Chapitres programmés : compte à rebours temps réel et notifications Web Push à chaque ouverture.",
@@ -850,7 +871,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           },
           {
             name: "MariaDB / MySQL",
-            usedIn: "Base de production de MathsManager (11 500+ exercices, synchronisation partielle sans données élèves).",
+            usedIn: "Base de production de MathsManager et synchronisation du catalogue sans données élèves.",
             realms: ["mathsmanager"],
           },
           {
@@ -992,10 +1013,10 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         "Filter by domain to highlight which stack powers each product, or click any item for concrete context.",
       skillRealms: [
         { id: "all", label: "All" },
-        { id: "lydia", label: "Fintech (Lydia)" },
-        { id: "mathsmanager", label: "SaaS (MathsManager)" },
-        { id: "video-ai", label: "Video, Desktop & AI" },
-        { id: "mobile", label: "Mobile & PWA" },
+        { id: "lydia", label: "Lydia" },
+        { id: "mathsmanager", label: "MathsManager" },
+        { id: "video-ai", label: "Video & AI" },
+        { id: "mobile", label: "Mobile" },
       ],
       technologiesUsed: "Tech stack",
       practicesLabel: "Key practices",
@@ -1025,33 +1046,44 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         id: "maths-manager",
         layout: "featured",
         name: "MathsManager",
-        tagline:
-          "Custom assignments, LaTeX exam typesetting, and guided AI practice from high school to prep tracks",
+        tagline: "Maths practice and assignments for high school and beyond",
         period: "Mar. 2024 – present",
         teamSize: 2,
         teamPartner: "Maxime",
         teamTooltip: "Built in duo with Maxime",
         logo: "/images/logo/mathsManagerIconV2.svg",
-        statusText: "In production · v0.28",
-        keyMetrics: [
-          "11,500+ LaTeX exercises",
-          "1,200+ commits",
-          "White-label partner portal",
+        statusText: "Live",
+        story: {
+          context: "MathsManager is a maths platform for high school and university entrance prep.",
+          takeaway: "Maxime brings his teaching experience and I build the platform",
+          detail: " around the needs of teachers and students.",
+        },
+        useCases: [
+          {
+            audience: "For teachers",
+            description: "Turn a PDF or photo into reusable exercises and a print-ready assignment.",
+          },
+          {
+            audience: "For students",
+            description: "Work through an exercise in writing or out loud with an AI tutor that gives hints and a graded review.",
+          },
+          {
+            audience: "For education providers",
+            description: "A dedicated portal for preparing lessons and intensive courses under their own brand.",
+          },
         ],
-        lead:
-          "Structured exercise bank and daily math teacher workspace from high school to prep tracks: PDF import, exam builder, LaTeX PDFs, and AI practice.",
         highlights: [
           "For teachers : PDF/photo import, fast DS/DM builder, and print-ready LaTeX exam sheets.",
-          "For students : AI-guided practice & oral khôlles (hints, never raw answers) plus photo uploads.",
+          "For students: exercise sessions with AI hints, photo uploads and feedback.",
           "White-label : isolated partner portal letting tutoring organizations operate under their brand.",
         ],
         technicalDetails: [
           "Full V2 rebuild from a 2024 Blade/Alpine V1 to Laravel 12, Inertia 2, React 19, and strict TypeScript.",
           "Live math authoring (KaTeX, MathLive, CodeMirror), Mathpix document conversion, and a dedicated server-side LaTeX PDF worker.",
-          "Stripe subscriptions with EU pro-rata withdrawal rules, plus test-enforced route allowlists and zero-PII catalog sync on partner portals.",
+          "Isolated partner portal with a test-enforced route allowlist and catalogue sync without student data.",
         ],
         cvSummary: [
-          "Production EdTech SaaS (Laravel 12, React 19, TypeScript, Inertia 2) with 11,500+ LaTeX exercises: multi-teacher workflows, exam builder, server-side LaTeX PDF typesetting, AI tutoring modules, and Stripe billing.",
+          "Live education platform (Laravel, React, TypeScript, Inertia): PDF and photo import into private libraries, printable assignments and AI-guided exercise sessions.",
           "White-label partner portal architecture: isolated deployment, test-enforced route allowlist, and zero-PII catalog sync.",
         ],
         technologies: [
@@ -1066,17 +1098,9 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           "Playwright",
         ],
         liveUrl: "https://mathsmanager.fr/home",
-        liveLabel: "Visit mathsmanager.fr",
+        liveLabel: "mathsmanager.fr",
         visualKind: "media",
         media: [
-          {
-            type: "video",
-            src: "/videos/mathsmanager-pub-9x16.mp4",
-            poster: "/images/projects/MathsManager/pub-9x16-poster.jpg",
-            alt: "MathsManager: PDF import and exam builder",
-            mutedLoop: false,
-            caption: "9:16 spot 'From sheet to assignment'",
-          },
           {
             type: "video",
             src: "/videos/mathsmanager-teaser-16x9.mp4",
@@ -1085,53 +1109,14 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
             mutedLoop: true,
             caption: "Product overview teaser (earlier UI version, new film in progress)",
           },
-        ],
-        showOnCv: true,
-      },
-      {
-        id: "hestia",
-        layout: "row",
-        name: "HESTIA (NASA Space Apps)",
-        tagline: "Offline crew health and food autonomy station for a Mars habitat",
-        period: "Nov. 2026",
-        teamSize: 2,
-        teamPartner: "Massinissa",
-        teamTooltip: "Built in duo with Massinissa",
-        logo: "/images/logo/hestiaLogo.svg",
-        statusText: "48h Hackathon · 100% offline",
-        lead:
-          "100% offline crew health and food ration station for a Mars habitat facing a 40-minute Earth radio delay.",
-        highlights: [
-          "Crew vitals : mobile check-ins mapped onto an 8-zone body silhouette with onboard emergency rules.",
-          "Pantry autonomy : local vision shelf counting and a 5-parameter survival simulator.",
-        ],
-        technicalDetails: [
-          "Local FastAPI + SQLite server, Tauri 2 + React desktop station, mobile crew web app over local Wi-Fi, and NASA-STD-3001 / Curiosity RAD reference constants.",
-          "Vision trade-off: zero-shot Ollama (Qwen2.5-VL) counting allowed shipping in 48h without labeled training data; measuring real limits (19.4s cold latency, 2×2 stacked cans) led us to add code plausibility checks and mandatory human confirmation (which a dedicated YOLO detector would replace in production).",
-        ],
-        cvSummary: [
-          "Offline-first Mars crew health & pantry station (FastAPI, SQLite, Tauri 2, React, NASA-STD-3001 reference data).",
-          "Local shelf vision via Ollama (Qwen2.5-VL) paired with deterministic plausibility checks, mandatory human review, and non-LLM alert rules.",
-        ],
-        technologies: [
-          "FastAPI",
-          "Python",
-          "Tauri 2",
-          "React",
-          "TypeScript",
-          "SQLite",
-          "Ollama (Qwen2.5-VL)",
-        ],
-        githubUrl: "https://github.com/massinissabencherif/nasa",
-        visualKind: "media",
-        media: [
           {
             type: "video",
-            src: "/videos/hestia-30s.mp4",
-            poster: "/images/projects/Hestia/st-crew.png",
-            alt: "HESTIA 30-second NASA Space Apps showcase film",
-            mutedLoop: false,
-            caption: "30s showcase film built for the NASA Space Apps Challenge",
+            src: "/videos/mathsmanager-pub-9x16.mp4",
+            poster: "/images/projects/MathsManager/pub-9x16-poster.jpg",
+            alt: "MathsManager: PDF import and exam builder",
+            mutedLoop: true,
+            hasAudio: true,
+            caption: "9:16 spot 'From sheet to assignment'",
           },
         ],
         showOnCv: true,
@@ -1140,14 +1125,17 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         id: "david-video-motor",
         layout: "row",
         name: "david-video-motor",
-        tagline: "Personal code-driven video studio for product teasers, social ads, and UI guides",
+        tagline: "Product videos made from the apps themselves",
         period: "Oct. 2026 – present",
         teamSize: 1,
         teamTooltip: "Solo project",
         logo: "/images/logo/videoMotorLogo.svg",
         statusText: "Custom Engine · Multi-format",
-        lead:
-          "Code-driven video studio compiling 9:16 ads, 16:9 teasers, and UI loops straight from my live interfaces.",
+        story: {
+          context: "I wanted to show my apps in action and remake videos when the interface changes.",
+          takeaway: "I built an engine that captures real screens and edits videos in code",
+          detail: ". It composes the zooms, cursor moves and sound. I’m also setting up research with Apify to find formats and pacing ideas to test.",
+        },
         highlights: [
           "Multi-format : social spots, product teasers, 60fps esports motion, and space mission demos.",
           "Frame-exact : DOM-driven camera (boxes.json) and -16 LUFS programmatic audio mixing.",
@@ -1189,49 +1177,20 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         showOnCv: false,
       },
       {
-        id: "david-agent-skills",
-        layout: "row",
-        name: "david-agent-skills",
-        tagline: "Versioned routing, workflow rules, and bug memory across my AI coding agents",
-        period: "Jul. 2026 – present",
-        teamSize: 1,
-        teamTooltip: "Solo project",
-        logo: "/images/logo/agentSkillsLogo.svg",
-        statusText: "30 skills · Multi-agent",
-        lead:
-          "Versioned system routing repository rules, architecture wikis, and bug memory across Claude Code, Codex, and Gemini.",
-        highlights: [
-          "Repo isolation : strict routing across fintech work, personal SaaS, video studio, and school.",
-          "30 skills & memory : frontend review, anti-vibecode, security audits, and evidence-graded bug logs.",
-        ],
-        technicalDetails: [
-          "Symlink installer (install.sh) and integrity checker (doctor.sh) targeting ~/.claude, ~/.codex, and ~/.gemini.",
-          "Progressive context loading (concise rules, targeted skill, on-demand references) paired with evidence-graded experience-log entries (observed → tested → confirmed).",
-        ],
-        cvSummary: [],
-        technologies: [
-          "MCP",
-          "Claude Code",
-          "OpenAI Codex",
-          "Gemini",
-          "Shell",
-          "Markdown Specs",
-        ],
-        visualKind: "agent-skills-flow",
-        showOnCv: false,
-      },
-      {
         id: "matchday",
         layout: "row",
         name: "MatchDay",
-        tagline: "Schedules, live scores, and alerts on mobile and Chrome for favorite esports teams",
+        tagline: "Follow your favourite esports teams in one place",
         period: "2023 – Feb. 2026",
         teamSize: 1,
         teamTooltip: "Solo project",
         logo: "/images/logo/MatchDayLogo.png",
         statusText: "100+ Play Store testers",
-        lead:
-          "Mobile app (Expo SDK 54) and Chrome extension tracking live schedules, scores, and replays for favorite esports clubs (KC, M8, Vitality, G2, T1).",
+        story: {
+          context: "I wanted to follow my esports teams without jumping between schedules and results.",
+          takeaway: "I started with a Chrome extension, then built an app",
+          detail: " that brings scores, replays and match alerts together. The rebuild lays the groundwork for predictions among friends.",
+        },
         highlights: [
           "Fan experience : 100+ Play Store testers, per-team accent colors, and 5-minute pre-match alerts.",
           "2026 overhaul : strict TypeScript / React 19 foundation built for friend prediction leagues.",
@@ -1255,6 +1214,10 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           "https://chromewebstore.google.com/detail/matchday/hmoljemfdhjcihlpahocmmgcgmjjgall?hl=en",
         secondaryLabel: "Chrome Web Store",
         githubUrl: "https://github.com/Daruiii/MatchDay-App",
+        additionalSource: {
+          url: "https://github.com/Daruiii/MatchDay-Ext",
+          label: "Extension source code",
+        },
         visualKind: "media",
         media: [
           {
@@ -1266,41 +1229,113 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
             hasAudio: true,
             caption: "60fps spot: club selection, live Twitch portal, stadium drop, and dynamic themes",
           },
+        ],
+        showOnCv: true,
+      },
+      {
+        id: "hestia",
+        layout: "row",
+        name: "HESTIA (NASA Space Apps)",
+        tagline: "An offline tool for a Mars crew’s health and food supplies",
+        period: "Nov. 2026",
+        teamSize: 2,
+        teamPartner: "Massinissa",
+        teamPartnerUrl: "https://github.com/massinissabencherif",
+        teamTooltip: "Built with Massinissa",
+        logo: "/images/logo/hestiaLogo.svg",
+        statusText: "48h Hackathon · 100% offline",
+        story: {
+          context: "On Mars, a crew needs to check its health and supplies without waiting for Earth.",
+          takeaway: "Massinissa and I built an offline workstation prototype in 48 hours",
+          detail: ". The crew can check their health on a phone and verify a suggested supply count from a photo.",
+        },
+        highlights: [
+          "Crew vitals : mobile check-ins mapped onto an 8-zone body silhouette with onboard emergency rules.",
+          "Pantry autonomy : local vision shelf counting and a 5-parameter survival simulator.",
+        ],
+        technicalDetails: [
+          "Local FastAPI + SQLite server, Tauri 2 + React desktop station, mobile crew web app over local Wi-Fi, and NASA-STD-3001 / Curiosity RAD reference constants.",
+          "Vision trade-off: zero-shot Ollama (Qwen2.5-VL) counting allowed shipping in 48h without labeled training data; measuring real limits (19.4s cold latency, 2×2 stacked cans) led us to add code plausibility checks and mandatory human confirmation (which a dedicated YOLO detector would replace in production).",
+        ],
+        cvSummary: [
+          "Offline-first Mars crew health & pantry station (FastAPI, SQLite, Tauri 2, React, NASA-STD-3001 reference data).",
+          "Local shelf vision via Ollama (Qwen2.5-VL) paired with deterministic plausibility checks, mandatory human review, and non-LLM alert rules.",
+        ],
+        technologies: [
+          "FastAPI",
+          "Python",
+          "Tauri 2",
+          "React",
+          "TypeScript",
+          "SQLite",
+          "Ollama (Qwen2.5-VL)",
+        ],
+        secondaryUrl: "https://www.spaceappschallenge.org/2026/challenges/health-monitoring-software/",
+        secondaryLabel: "NASA Space Apps 2026 challenge",
+        githubUrl: "https://github.com/massinissabencherif/nasa",
+        visualKind: "media",
+        media: [
           {
-            type: "image",
-            src: "/images/projects/MatchDayApp/1.png",
-            alt: "MatchDay mobile: upcoming matches",
-          },
-          {
-            type: "image",
-            src: "/images/projects/MatchDayApp/2.png",
-            alt: "MatchDay mobile: team selection",
-          },
-          {
-            type: "image",
-            src: "/images/projects/MatchDayApp/3.png",
-            alt: "MatchDay mobile: tournament brackets",
-          },
-          {
-            type: "image",
-            src: "/images/projects/MatchDayExt/MatchDayExt.png",
-            alt: "MatchDay: Chrome extension",
+            type: "video",
+            src: "/videos/hestia-30s.mp4",
+            poster: "/images/projects/Hestia/st-crew.png",
+            alt: "HESTIA 30-second NASA Space Apps showcase film",
+            mutedLoop: false,
+            caption: "30s showcase film built for the NASA Space Apps Challenge",
           },
         ],
         showOnCv: true,
       },
       {
+        id: "david-agent-skills",
+        layout: "row",
+        name: "david-agent-skills",
+        tagline: "My workflows for Claude, Codex and Gemini",
+        period: "Jul. 2026 – present",
+        teamSize: 1,
+        teamTooltip: "Solo project",
+        logo: "/images/logo/agentSkillsLogo.svg",
+        statusText: "30 skills · Multi-agent",
+        story: {
+          context: "Whenever I switched projects or AI assistants, I had to explain where to look and how to work again.",
+          takeaway: "I put my workflows in one repository shared by Claude, Codex and Gemini",
+          detail: ". In MathsManager, agent-router points them to the project rules and previously verified fixes.",
+        },
+        highlights: [
+          "Repo isolation : strict routing across fintech work, personal SaaS, video studio, and school.",
+          "30 skills & memory : frontend review, anti-vibecode, security audits, and evidence-graded bug logs.",
+        ],
+        technicalDetails: [
+          "Symlink installer (install.sh) and integrity checker (doctor.sh) targeting ~/.claude, ~/.codex, and ~/.gemini.",
+          "Progressive context loading (concise rules, targeted skill, on-demand references) paired with evidence-graded experience-log entries (observed → tested → confirmed).",
+        ],
+        cvSummary: [],
+        technologies: [
+          "MCP",
+          "Claude Code",
+          "OpenAI Codex",
+          "Gemini",
+          "Shell",
+          "Markdown Specs",
+        ],
+        visualKind: "agent-skills-flow",
+        showOnCv: false,
+      },
+      {
         id: "akai-ito",
         layout: "row",
         name: "Akai Ito",
-        tagline: "Bespoke mobile narrative video game built as an installable PWA",
+        tagline: "A story game made as a birthday gift",
         period: "Sep. – Nov. 2025",
         teamSize: 1,
         teamTooltip: "Solo project",
         logo: "/images/logo/AkaiItoLogo.png",
         statusText: "PWA · Phaser.js",
-        lead:
-          "Bespoke mobile narrative PWA game blending illustrated scenes, puzzles, and scheduled touch mini-games.",
+        story: {
+          context: "I wanted to give someone a story they could discover over several days as a birthday gift.",
+          takeaway: "I built a game that can be installed on a phone from the browser",
+          detail: ". Chapters alternate between illustrated scenes, puzzles and mini-games, with a notification when the next part unlocks.",
+        },
         highlights: [
           "Touch gameplay : original 2D Phaser.js mini-games playable straight in a mobile browser.",
           "Timed chapters : live countdowns and Service Worker Web Push notifications on each unlock.",
@@ -1609,7 +1644,7 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           },
           {
             name: "MariaDB / MySQL",
-            usedIn: "MathsManager production database (11,500+ exercises, zero-PII partner catalog syncing).",
+            usedIn: "MathsManager production database and partner catalogue sync without student data.",
             realms: ["mathsmanager"],
           },
           {

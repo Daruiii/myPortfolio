@@ -1,21 +1,26 @@
 import type { Metadata } from "next";
-import { Anek_Telugu } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import { cn } from "@/lib/utils";
 import { LanguageProvider } from "@/app/_context/LanguageContext";
 
-const AnekTelugu = Anek_Telugu({
+const PlusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-caption",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-geist-sans",
+});
+
+const JetBrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-geist-mono",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://davidmgr.fr"),
   title: "David Meguira · Ingénieur Full-Stack, Front-End & Produit",
   description:
-    "Portfolio et réalisations de David Meguira, développeur Front-End chez Lydia Solutions (Lydia / Sumeria) et créateur de MathsManager. React 19, TypeScript, Next.js, Laravel.",
+    "Portfolio et réalisations de David Meguira, développeur Front-End chez Lydia Solutions (Lydia / Sumeria) et co-créateur de MathsManager. React 19, TypeScript, Next.js, Laravel.",
   keywords: [
     "David Meguira",
     "ingénieur full stack",
@@ -35,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "David Meguira · Ingénieur Full-Stack, Front-End & Produit",
     description:
-      "Produits web en production, interfaces bancaires chez Lydia / Sumeria et ingénierie full-stack (MathsManager, MatchDay, HESTIA).",
+      "Interfaces bancaires chez Lydia / Sumeria et produits complets en production (MathsManager, MatchDay, HESTIA).",
     url: "https://davidmgr.fr",
     siteName: "David Meguira",
     type: "website",
@@ -56,9 +61,8 @@ export default function RootLayout({
     <html lang="fr" className="h-full">
       <body
         className={cn(
-          GeistSans.variable,
-          GeistMono.variable,
-          AnekTelugu.variable,
+          PlusJakarta.variable,
+          JetBrainsMono.variable,
           "font-sans min-h-full bg-background text-foreground"
         )}
       >

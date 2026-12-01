@@ -8,38 +8,91 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  FaChevronLeft,
-  FaChevronRight,
-  FaExpand,
-  FaPause,
-  FaPlay,
-  FaTimes,
-  FaVolumeMute,
-  FaVolumeUp,
-} from "react-icons/fa";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { MediaItem } from "@/app/_data/portfolio";
 import { useLanguage } from "@/app/_context/LanguageContext";
 import { PORTFOLIO_DATA } from "@/app/_data/portfolio";
+import { CloseStrokeIcon } from "@/app/_components/StrokeIcons";
 
-const AUTO_DELAY = 4800;
+const AUTO_DELAY = 5200;
 const SWIPE_THRESHOLD = 40;
 const DEFAULT_AUDIO_VOLUME = 0.1;
 const AUDIO_CLAIM_EVENT = "portfolio:audio-claim";
+
+function ChevronLeftStroke() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  );
+}
+
+function ChevronRightStroke() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  );
+}
+
+function ExpandStroke() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M15 3h6v6" />
+      <path d="M9 21H3v-6" />
+      <path d="M21 3l-7 7" />
+      <path d="M3 21l7-7" />
+    </svg>
+  );
+}
+
+function PlayStroke({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M6 4l15 8-15 8V4z" />
+    </svg>
+  );
+}
+
+function PauseStroke({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="6" y="4" width="4" height="16" rx="1" />
+      <rect x="14" y="4" width="4" height="16" rx="1" />
+    </svg>
+  );
+}
+
+function SoundStroke({ unmuted }: { unmuted: boolean }) {
+  return unmuted ? (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 5L6 9H2v6h4l5 4V5z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M19 5a10 10 0 0 1 0 14" />
+    </svg>
+  ) : (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 5L6 9H2v6h4l5 4V5z" />
+      <path d="m22 9-6 6" />
+      <path d="m16 9 6 6" />
+    </svg>
+  );
+}
 
 type CarouselProps = ComponentPropsWithoutRef<"div"> & {
   items: MediaItem[];
   projectName: string;
   priority?: boolean;
+  compact?: boolean;
 };
 
 export const Carousel = ({
   items,
   projectName,
   priority = false,
+  compact = false,
   className,
   ...props
 }: CarouselProps) => {
@@ -77,7 +130,6 @@ export const Carousel = ({
     );
   }, [instanceId]);
 
-  // Global coordination: mute/pause our inline audio if another card claims audio focus
   useEffect(() => {
     const onAudioClaim = (e: Event) => {
       const detail = (e as CustomEvent<{ ownerId: string }>).detail;
@@ -95,7 +147,6 @@ export const Carousel = ({
     return () => window.removeEventListener(AUDIO_CLAIM_EVENT, onAudioClaim);
   }, [instanceId]);
 
-  // Auto-silence inline audio when scrolling completely out of viewport
   useEffect(() => {
     const node = containerRef.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
@@ -129,7 +180,6 @@ export const Carousel = ({
     setCurrentIndex((i) => (i + 1) % items.length);
   }, [items.length]);
 
-  // Pause non-active sound videos when changing slide or opening modal
   useEffect(() => {
     soundVideoRefs.current.forEach((videoEl, idx) => {
       if (!videoEl) return;
@@ -147,7 +197,8 @@ export const Carousel = ({
       isDragging ||
       isDialogOpen ||
       shouldReduceMotion ||
-      isCurrentVideo
+      isCurrentVideo ||
+      compact
     ) {
       return;
     }
@@ -161,10 +212,10 @@ export const Carousel = ({
     isDialogOpen,
     shouldReduceMotion,
     isCurrentVideo,
+    compact,
     next,
   ]);
 
-  // Control loop videos (play/pause + imperative muted/volume sync avoiding React <video muted> bug)
   useEffect(() => {
     loopVideoRefs.current.forEach((videoEl, idx) => {
       if (!videoEl) return;
@@ -189,7 +240,7 @@ export const Carousel = ({
     });
   }, [currentIndex, shouldReduceMotion, loopVideoPaused, loopUnmuted, isDialogOpen]);
 
-  // Fallback for <dialog closedby="any"> light-dismiss in Safari (modern-web-guidance: dialog)
+  // Fallback for <dialog closedby="any"> in Safari (modern-web-guidance: light-dismiss-a-dialog)
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || "closedBy" in HTMLDialogElement.prototype) return;
@@ -246,6 +297,7 @@ export const Carousel = ({
 
   const handleDialogClose = () => {
     modalVideoRef.current?.pause();
+    if (dialogRef.current) dialogRef.current.returnValue = "";
     setIsDialogOpen(false);
   };
 
@@ -310,14 +362,13 @@ export const Carousel = ({
       <div
         ref={containerRef}
         className={cn(
-          "relative group rounded-lg border border-border bg-popover/75 p-2.5",
+          "relative group rounded-xl border border-border bg-muted p-1",
           className
         )}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         {...props}
       >
-        {/* Expand button available on EVERY media (videos & photos) */}
         <button
           type="button"
           aria-label={`${t.sections.expandMediaLabel} : ${currentItem?.alt ?? projectName}`}
@@ -325,15 +376,15 @@ export const Carousel = ({
             e.stopPropagation();
             openLightbox();
           }}
-          className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 rounded-md bg-black/70 hover:bg-black/90 border border-white/15 px-2.5 py-1.5 text-[11px] font-mono text-white transition-opacity opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+          className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-md bg-black/75 hover:bg-black/90 border border-white/15 px-2 py-1 text-[11px] font-mono text-white transition-opacity opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
         >
-          <FaExpand size={11} />
-          <span className="hidden sm:inline">{t.sections.expandMediaLabel}</span>
+          <ExpandStroke />
+          {!compact && <span className="hidden sm:inline">{t.sections.expandMediaLabel}</span>}
         </button>
 
         <div
           className={cn(
-            "w-full h-64 md:h-80 overflow-hidden rounded-md bg-[#11161f]",
+            "relative w-full aspect-video overflow-hidden rounded-lg bg-[#101216]",
             !isCurrentVideo && "cursor-zoom-in"
           )}
           onClick={() => {
@@ -344,24 +395,28 @@ export const Carousel = ({
           onTouchEnd={onTouchEnd}
         >
           <div
-            className="flex h-full"
+            className="absolute inset-0 flex"
             style={{
               transform: `translateX(calc(-${currentIndex * 100}% + ${dragOffset}px))`,
               transition:
-                isDragging || shouldReduceMotion ? "none" : "transform 0.3s ease-out",
+                isDragging || shouldReduceMotion ? "none" : "transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)",
               willChange: "transform",
             }}
           >
             {items.map((item, i) => {
+              const setSlideRef = (slide: HTMLDivElement | null) => {
+                slide?.toggleAttribute("inert", i !== currentIndex);
+              };
+
               if (item.type === "video") {
                 const hasStarted = Boolean(startedSoundVideos[item.src]);
                 return (
                   <div
                     key={item.src}
-                    className="flex-none w-full h-full relative overflow-hidden flex items-center justify-center bg-[#11161f]"
+                    ref={setSlideRef}
+                    className="flex-none w-full h-full relative overflow-hidden flex items-center justify-center bg-[#101216]"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    {/* Soft ambient backdrop eliminating harsh pitch-black bars on 9:16 videos */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.poster}
@@ -389,10 +444,10 @@ export const Carousel = ({
                           preload="metadata"
                           aria-label={item.alt}
                           onClick={openLightbox}
-                          className="relative z-10 max-h-full max-w-full h-full object-contain drop-shadow-xl cursor-zoom-in"
+                          className="relative z-10 max-h-full max-w-full h-full object-contain cursor-zoom-in"
                         />
 
-                        <div className="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1.5">
+                        <div className="absolute bottom-2 right-2 z-20 flex items-center gap-1.5">
                           {item.hasAudio && (
                             <button
                               type="button"
@@ -401,18 +456,12 @@ export const Carousel = ({
                               className={cn(
                                 "inline-flex items-center gap-1.5 rounded border px-2 py-1 text-[11px] font-mono transition-colors",
                                 loopUnmuted
-                                  ? "bg-emerald-500/90 border-emerald-300/50 text-slate-950 font-semibold"
+                                  ? "bg-[hsl(var(--accent))] border-white/25 text-white font-medium"
                                   : "bg-black/75 border-white/15 text-white hover:bg-black/90"
                               )}
                             >
-                              {loopUnmuted ? (
-                                <FaVolumeUp size={10} />
-                              ) : (
-                                <FaVolumeMute size={10} />
-                              )}
-                              <span>
-                                {locale === "fr" ? "Son" : "Sound"}
-                              </span>
+                              <SoundStroke unmuted={loopUnmuted} />
+                              <span>{locale === "fr" ? "Son" : "Sound"}</span>
                             </button>
                           )}
 
@@ -421,7 +470,7 @@ export const Carousel = ({
                             onClick={() => setLoopVideoPaused((p) => !p)}
                             className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-black/75 px-2 py-1 text-[11px] font-mono text-white hover:bg-black/90 transition-colors"
                           >
-                            {loopVideoPaused ? <FaPlay size={9} /> : <FaPause size={9} />}
+                            {loopVideoPaused ? <PlayStroke size={10} /> : <PauseStroke size={10} />}
                             <span>
                               {loopVideoPaused
                                 ? locale === "fr"
@@ -459,7 +508,7 @@ export const Carousel = ({
                           playsInline
                           preload="none"
                           aria-label={item.alt}
-                          className="relative z-10 max-h-full max-w-full h-full object-contain drop-shadow-2xl"
+                          className="relative z-10 max-h-full max-w-full h-full object-contain"
                         />
 
                         {!hasStarted && (
@@ -467,10 +516,10 @@ export const Carousel = ({
                             type="button"
                             aria-label={`${locale === "fr" ? "Lire la vidéo" : "Play video"} : ${item.alt}`}
                             onClick={() => startInlineSoundVideo(i, item.src)}
-                            className="group/play absolute inset-0 z-10 flex items-center justify-center bg-black/10 hover:bg-black/20 transition-colors"
+                            className="group/play absolute inset-0 z-10 flex items-center justify-center bg-black/15 hover:bg-black/25 transition-colors"
                           >
-                            <span className="size-14 rounded-full bg-black/75 border border-white/25 text-white shadow-2xl flex items-center justify-center transition-transform duration-200 group-hover/play:scale-105">
-                              <FaPlay size={16} className="ml-0.5" />
+                            <span className="size-12 rounded-full bg-black/80 border border-white/25 text-white flex items-center justify-center transition-transform duration-200 group-hover/play:scale-105">
+                              <PlayStroke size={15} />
                             </span>
                           </button>
                         )}
@@ -486,14 +535,14 @@ export const Carousel = ({
               return (
                 <div
                   key={item.src}
-                  className="flex-none w-full h-full"
-                  style={{ position: "relative" }}
+                  ref={setSlideRef}
+                  className="flex-none w-full h-full relative bg-[#101216]"
                 >
                   <Image
                     src={item.src}
                     alt={item.alt}
                     fill
-                    sizes="(max-width: 768px) 100vw, 52vw"
+                    sizes={compact ? "(max-width: 768px) 100vw, 320px" : "(max-width: 768px) 100vw, 400px"}
                     priority={isHeroSlide}
                     fetchPriority={
                       isHeroSlide ? "high" : isHiddenAboveFoldSlide ? "low" : undefined
@@ -508,12 +557,6 @@ export const Carousel = ({
           </div>
         </div>
 
-        {currentItem?.type === "video" && currentItem.caption && (
-          <p className="mt-2 text-center text-[11px] font-mono text-muted-foreground">
-            {currentItem.caption}
-          </p>
-        )}
-
         {items.length > 1 && (
           <div className="max-md:hidden">
             <button
@@ -523,9 +566,9 @@ export const Carousel = ({
                 e.stopPropagation();
                 prev();
               }}
-              className="absolute left-3.5 top-[calc(50%-14px)] z-20 -translate-y-1/2 bg-black/65 hover:bg-black/85 text-white rounded-full p-2 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+              className="absolute left-2.5 top-1/2 z-20 -translate-y-1/2 bg-black/70 hover:bg-black/90 text-white rounded-full p-1.5 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
             >
-              <FaChevronLeft size={13} />
+              <ChevronLeftStroke />
             </button>
             <button
               type="button"
@@ -534,60 +577,73 @@ export const Carousel = ({
                 e.stopPropagation();
                 next();
               }}
-              className="absolute right-3.5 top-[calc(50%-14px)] z-20 -translate-y-1/2 bg-black/65 hover:bg-black/85 text-white rounded-full p-2 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+              className="absolute right-2.5 top-1/2 z-20 -translate-y-1/2 bg-black/70 hover:bg-black/90 text-white rounded-full p-1.5 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
             >
-              <FaChevronRight size={13} />
+              <ChevronRightStroke />
             </button>
           </div>
         )}
 
         {items.length > 1 && (
-          <div className="mt-2 flex items-center justify-center gap-2">
+          <div className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-2 rounded-md border border-white/15 bg-black/75 px-2 py-1">
             <div className="flex items-center gap-1.5">
               {items.map((item, i) => (
                 <button
                   key={item.src}
                   type="button"
                   aria-label={`${projectName} (${i + 1}/${items.length})`}
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     setLoopUnmuted(false);
                     setCurrentIndex(i);
                     setAutoPaused(true);
                   }}
                   className={cn(
-                    "h-2 rounded-full transition-all",
+                    "h-1.5 rounded-full transition-all",
                     i === currentIndex
-                      ? "w-5 bg-primary"
-                      : "w-2 bg-border hover:bg-muted-foreground"
+                      ? "w-4 bg-white"
+                      : "w-1.5 bg-white/40 hover:bg-white/75"
                   )}
                 />
               ))}
             </div>
 
-            {!shouldReduceMotion && !isCurrentVideo && (
+            {!shouldReduceMotion && !isCurrentVideo && !compact && (
               <button
                 type="button"
-                onClick={() => setAutoPaused((p) => !p)}
-                className="ml-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono text-muted-foreground hover:text-primary transition-colors"
+                aria-label={
+                  autoPaused
+                    ? locale === "fr"
+                      ? "Relancer le défilement automatique"
+                      : "Resume auto-advance"
+                    : locale === "fr"
+                      ? "Mettre en pause le défilement automatique"
+                      : "Pause auto-advance"
+                }
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setAutoPaused((p) => !p);
+                }}
+                className="inline-flex items-center gap-1 rounded text-[10.5px] font-mono text-white/85 hover:text-white transition-colors"
               >
-                {autoPaused ? <FaPlay size={8} /> : <FaPause size={8} />}
-                <span>Auto</span>
+                {autoPaused ? <PlayStroke size={8} /> : <PauseStroke size={8} />}
+                <span>{autoPaused ? (locale === "fr" ? "Lire" : "Play") : "Pause"}</span>
               </button>
             )}
           </div>
         )}
       </div>
 
-      {/* Native <dialog> lightbox supporting BOTH images & full-size videos */}
+      {/* Native <dialog> cinema lightbox (modern-web-guidance: dialog) */}
       <dialog
         ref={dialogRef}
         onClose={handleDialogClose}
         aria-labelledby={dialogTitleId}
         {...({ closedby: "any" } as Record<string, string>)}
-        className="m-auto w-[94vw] max-w-5xl rounded-lg border border-border bg-popover p-4 text-foreground shadow-2xl"
+        className="m-auto w-[94vw] max-w-5xl rounded-xl border border-border bg-card p-4 text-foreground shadow-2xl"
       >
         <div className="flex items-center justify-between gap-3 pb-3 border-b border-border">
-          <h1 id={dialogTitleId} className="text-sm font-medium text-primary truncate">
+          <h1 id={dialogTitleId} className="text-sm font-semibold text-foreground truncate">
             {currentItem?.alt ?? projectName}
           </h1>
           <form method="dialog">
@@ -595,14 +651,14 @@ export const Carousel = ({
               type="submit"
               autoFocus
               aria-label={locale === "fr" ? "Fermer l’aperçu" : "Close preview"}
-              className="rounded-md bg-card hover:bg-accent/50 border border-border p-2 text-primary transition-colors"
+              className="rounded-lg bg-popover hover:border-foreground border border-border p-2 text-foreground transition-colors"
             >
-              <FaTimes size={14} />
+              <CloseStrokeIcon />
             </button>
           </form>
         </div>
 
-        <div className="relative mt-3 h-[76vh] w-full flex items-center justify-center bg-[#0b0e14] rounded-md overflow-hidden">
+        <div className="relative mt-3 h-[76vh] w-full flex items-center justify-center bg-[#0c0e13] rounded-lg overflow-hidden">
           {isDialogOpen && currentItem?.type === "image" && (
             <Image
               src={currentItem.src}
@@ -654,7 +710,7 @@ export const Carousel = ({
                 loop={Boolean(currentItem.mutedLoop)}
                 playsInline
                 aria-label={currentItem.alt}
-                className="relative z-10 max-h-full max-w-full h-full object-contain drop-shadow-2xl"
+                className="relative z-10 max-h-full max-w-full h-full object-contain"
               />
             </>
           )}
@@ -668,9 +724,9 @@ export const Carousel = ({
                   setModalStartTime(0);
                   prev();
                 }}
-                className="absolute left-3 z-20 bg-black/65 hover:bg-black/85 text-white rounded-full p-2.5"
+                className="absolute left-3 z-20 bg-black/70 hover:bg-black/90 text-white rounded-full p-2.5"
               >
-                <FaChevronLeft size={16} />
+                <ChevronLeftStroke />
               </button>
               <button
                 type="button"
@@ -679,9 +735,9 @@ export const Carousel = ({
                   setModalStartTime(0);
                   next();
                 }}
-                className="absolute right-3 z-20 bg-black/65 hover:bg-black/85 text-white rounded-full p-2.5"
+                className="absolute right-3 z-20 bg-black/70 hover:bg-black/90 text-white rounded-full p-2.5"
               >
-                <FaChevronRight size={16} />
+                <ChevronRightStroke />
               </button>
             </>
           )}

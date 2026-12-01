@@ -1,242 +1,283 @@
 "use client";
 
-import { ComponentPropsWithoutRef } from "react";
-import { FaChevronRight, FaUser, FaUsers } from "react-icons/fa";
-import { MotionWrapper } from "@/app/_components/MotionWrapper";
-import Link from "next/link";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import { GithubIcon } from "@/app/_components/icons/GithubIcon";
+import Link from "next/link";
 import { Carousel } from "@/app/_components/Carousel";
 import { AgentSkillsFlow } from "@/app/_components/AgentSkillsFlow";
 import { TechBadge } from "@/app/_components/TechBadge";
+import { GithubIcon } from "@/app/_components/icons/GithubIcon";
+import {
+  ArrowUpRightIcon,
+  ChevronDownStrokeIcon,
+} from "@/app/_components/StrokeIcons";
 import type { ProjectEntry } from "@/app/_data/portfolio";
 import { useLanguage } from "@/app/_context/LanguageContext";
 import { PORTFOLIO_DATA } from "@/app/_data/portfolio";
 import { cn } from "@/lib/utils";
 
-function ScannableBullet({ text }: { text: string }) {
-  const colonIdx = text.indexOf(":");
-  if (colonIdx > 0 && colonIdx < 34) {
-    const head = text.slice(0, colonIdx).trim();
-    const tail = text.slice(colonIdx + 1).trim();
-    return (
-      <span>
-        <strong className="font-semibold text-primary">{head} :</strong> {tail}
-      </span>
-    );
-  }
-  return <span>{text}</span>;
+function ProjectLogoTile({ project }: { project: ProjectEntry }) {
+  const isLightTile = project.id === "akai-ito";
+  if (!project.logo) return null;
+  return (
+    <span
+      className={cn(
+        "size-6 rounded-md border p-0.5 inline-flex items-center justify-center shrink-0 overflow-hidden",
+        isLightTile
+          ? "border-border bg-popover"
+          : "border-foreground bg-foreground"
+      )}
+    >
+      <Image
+        src={project.logo}
+        alt=""
+        width={22}
+        height={22}
+        className="size-full object-contain"
+      />
+    </span>
+  );
 }
 
-type ProjectProps = ComponentPropsWithoutRef<"article"> & {
-  project: ProjectEntry;
-  mediaSide?: "left" | "right";
-  priority?: boolean;
-};
+export function FeaturedProjectCard({ project }: { project: ProjectEntry }) {
+  return (
+    <article
+      id={project.id}
+      className="grid items-start gap-4 border-b border-border px-4 py-5 scroll-mt-16 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-6"
+    >
+      <div className="min-w-0 space-y-2 md:col-start-2 md:row-start-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <ProjectLogoTile project={project} />
+            <h3 className="text-lg font-semibold tracking-tight text-foreground">{project.name}</h3>
+          </div>
+          {project.statusText && (
+            <span className="font-mono text-xs text-[hsl(var(--accent))]">
+              {project.statusText}
+            </span>
+          )}
+        </div>
+        <p className="text-sm leading-relaxed text-foreground">{project.story.context}</p>
+      </div>
 
-export const Project = ({
+      <Carousel
+        items={project.media ?? []}
+        projectName={project.name}
+        priority
+        className="self-start md:sticky md:top-20 md:col-start-1 md:row-span-2 md:row-start-1"
+      />
+
+      <div className="min-w-0 space-y-3 md:col-start-2 md:row-start-2">
+        <p className="text-sm leading-relaxed text-foreground">
+          <strong className="font-semibold">{project.story.takeaway}</strong>{project.story.detail}
+        </p>
+        {project.useCases && (
+          <dl className="space-y-1.5 text-sm leading-relaxed">
+            {project.useCases.map(({ audience, description }) => (
+              <div key={audience}>
+                <dt className="inline font-semibold text-foreground">{audience}</dt>
+                <dd className="ml-1.5 inline text-muted-foreground">
+                  <span aria-hidden="true">· </span>{description}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <ProjectMeta project={project} />
+        <ProjectTechnicalDetails project={project} />
+        <ProjectLinks project={project} />
+      </div>
+    </article>
+  );
+}
+
+export function HighlightedProjectCard({ project }: { project: ProjectEntry }) {
+  return (
+    <article id={project.id} className="min-w-0 space-y-3 px-4 py-5 scroll-mt-16 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <ProjectLogoTile project={project} />
+          <h3 className="text-base font-semibold tracking-tight text-foreground">{project.name}</h3>
+        </div>
+        <span className="font-mono text-xs text-muted-foreground">
+          {project.id === "david-video-motor" ? "60 fps" : project.statusText}
+        </span>
+      </div>
+      <Carousel items={project.media ?? []} projectName={project.name} compact />
+      <ProjectStory project={project} />
+      <ProjectMeta project={project} />
+      <ProjectTechnicalDetails project={project} />
+      <ProjectLinks project={project} />
+    </article>
+  );
+}
+
+export function CollapsibleProjectRow({
   project,
-  mediaSide = "right",
-  priority = false,
-  ...articleProps
-}: ProjectProps) => {
-  const { locale } = useLanguage();
-  const t = PORTFOLIO_DATA[locale];
-  const isFeatured = project.layout === "featured";
-  const isMediaLeft = mediaSide === "left";
+  isOpen,
+  onToggle,
+}: {
+  project: ProjectEntry;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
+  const shortTag =
+    project.id === "hestia"
+      ? "48 h"
+      : project.id === "david-agent-skills"
+        ? "30 skills"
+        : "PWA";
 
   return (
-    <MotionWrapper className="h-full">
-      <article
-        id={project.id}
-        className={cn(
-          "rounded-xl border bg-card/70 p-5 sm:p-6 h-full grid grid-cols-1 gap-6 items-start",
-          isFeatured
-            ? isMediaLeft
-              ? "border-primary/35 bg-card/90 shadow-md lg:grid-cols-[1.12fr_1.08fr]"
-              : "border-primary/35 bg-card/90 shadow-md lg:grid-cols-[1.08fr_1.12fr]"
-            : isMediaLeft
-              ? "border-border lg:grid-cols-[1.15fr_1.05fr]"
-              : "border-border lg:grid-cols-[1.05fr_1.15fr]"
-        )}
-        {...articleProps}
+    <article
+      id={project.id}
+      className="border-b border-border/70 last:border-b-0 scroll-mt-16"
+    >
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={onToggle}
+        className="w-full px-4 sm:px-6 py-3.5 grid grid-cols-[24px_1fr_auto_16px] items-start gap-3 text-left hover:bg-muted/60 transition-colors"
       >
-        {/* Visual Showcase */}
-        <div
+        <ProjectLogoTile project={project} />
+        <span className="min-w-0">
+          <span className="block font-semibold text-sm text-foreground">{project.name}</span>
+          <span className="block text-xs leading-relaxed text-muted-foreground">
+            {project.tagline}
+          </span>
+        </span>
+        <span className="max-w-[7rem] text-right font-mono text-xs text-muted-foreground sm:max-w-none">
+          {shortTag}
+        </span>
+        <ChevronDownStrokeIcon
           className={cn(
-            "w-full order-1 lg:sticky lg:top-20",
-            isMediaLeft ? "lg:order-1" : "lg:order-2"
+            "text-muted-foreground transition-transform duration-200",
+            isOpen && "rotate-180 text-foreground"
           )}
-        >
-          {project.visualKind === "agent-skills-flow" ? (
-            <AgentSkillsFlow />
-          ) : (
+        />
+      </button>
+
+      {isOpen && (
+        <div className={cn(
+          "px-4 sm:px-6 pb-5 pt-1 sm:pl-[60px] grid grid-cols-1 gap-4 items-start",
+          project.visualKind !== "agent-skills-flow" && "md:grid-cols-[288px_1fr]"
+        )}>
+          {project.visualKind !== "agent-skills-flow" && (
             <Carousel
               items={project.media ?? []}
               projectName={project.name}
-              priority={priority}
+              compact
+              className="self-start md:sticky md:top-20"
             />
           )}
-        </div>
 
-        {/* Concise Scannable Story Column (NN/g Layer-Cake pattern) */}
-        <div
-          className={cn(
-            "flex flex-col gap-3 w-full order-2",
-            isMediaLeft ? "lg:order-2" : "lg:order-1"
-          )}
-        >
           <div className="space-y-2.5">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  {project.logo && (
-                    <Image
-                      src={project.logo}
-                      alt=""
-                      width={34}
-                      height={34}
-                      className="size-8 rounded-lg border border-border object-contain bg-popover p-0.5 shrink-0"
-                    />
-                  )}
-                  <h3
-                    className={cn(
-                      "font-caption font-bold text-primary leading-tight",
-                      isFeatured ? "text-2xl sm:text-3xl" : "text-2xl"
-                    )}
-                  >
-                    {project.name}
-                  </h3>
-                </div>
+            <ProjectStory project={project} />
 
-                <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
-                  <span
-                    title={project.teamTooltip}
-                    aria-label={project.teamTooltip}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-popover border border-primary/30 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary cursor-default"
-                  >
-                    {project.teamSize > 1 ? (
-                      <FaUsers size={12} aria-hidden="true" className="text-primary/90 shrink-0" />
-                    ) : (
-                      <FaUser size={10} aria-hidden="true" className="text-primary/90 shrink-0" />
-                    )}
-                    <span>
-                      {project.teamPartner
-                        ? `${project.teamSize} · ${project.teamPartner}`
-                        : project.teamSize}
-                    </span>
-                  </span>
-                  {project.statusText && (
-                    <span className="rounded-md bg-accent/45 border border-border px-2 py-0.5 font-mono text-[11px] text-primary">
-                      {project.statusText}
-                    </span>
-                  )}
-                  <span className="rounded-md bg-popover border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
-                    {project.period}
-                  </span>
-                </div>
-              </div>
-
-              <p className="text-sm sm:text-[15px] font-medium text-foreground leading-snug pt-0.5">
-                {project.lead}
-              </p>
-            </div>
-
-            {project.keyMetrics && project.keyMetrics.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {project.keyMetrics.map((metric) => (
-                  <span
-                    key={metric}
-                    className="rounded-md border border-primary/25 bg-popover px-2.5 py-0.5 font-mono text-[11px] font-medium text-primary tabular-nums"
-                  >
-                    {metric}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <ul className="space-y-1.5 text-xs sm:text-[13px] leading-snug text-foreground/90">
-              {project.highlights.map((item, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="mt-1.5 size-1.5 rounded-full bg-primary/70 shrink-0"
-                  />
-                  <ScannableBullet text={item} />
-                </li>
-              ))}
-            </ul>
+            <ProjectMeta project={project} />
+            <ProjectTechnicalDetails project={project} />
+            <ProjectLinks project={project} />
           </div>
-
-          <div className="space-y-2.5 pt-0.5">
-            {project.technicalDetails.length > 0 && (
-              <details className="group rounded-lg border border-border/80 bg-popover/60 px-3 py-2 text-xs">
-                <summary className="list-none cursor-pointer flex items-center gap-2 font-mono text-[11.5px] text-muted-foreground hover:text-primary transition-colors [&::-webkit-details-marker]:hidden">
-                  <FaChevronRight
-                    size={10}
-                    aria-hidden="true"
-                    className="transition-transform duration-200 group-open:rotate-90 text-primary/80 shrink-0"
-                  />
-                  <span>{t.sections.technicalToggleLabel}</span>
-                </summary>
-                <ul className="mt-2.5 pt-2 border-t border-border/60 space-y-1.5 text-xs leading-relaxed text-muted-foreground list-disc pl-4">
-                  {project.technicalDetails.map((detail, idx) => (
-                    <li key={idx} className="text-foreground/85">
-                      {detail}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-
-            <ul className="flex flex-wrap gap-1.5" aria-label={t.sections.technologiesUsed}>
-              {project.technologies.map((tech) => (
-                <li key={tech}>
-                  <TechBadge name={tech} />
-                </li>
-              ))}
-            </ul>
-
-            {(project.liveUrl || project.secondaryUrl || project.githubUrl) && (
-              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
-                {project.liveUrl && (
-                  <Button
-                    asChild
-                    variant="default"
-                    size="sm"
-                    className="h-9 px-4 text-xs font-semibold"
-                  >
-                    <Link href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                      {project.liveLabel}
-                    </Link>
-                  </Button>
-                )}
-                {project.secondaryUrl && (
-                  <Button asChild variant="outline" size="sm" className="h-9 px-3.5 text-xs">
-                    <Link href={project.secondaryUrl} target="_blank" rel="noopener noreferrer">
-                      {project.secondaryLabel}
-                    </Link>
-                  </Button>
-                )}
-                {project.githubUrl && (
-                  <Button
-                    asChild
-                    variant="secondary"
-                    size="sm"
-                    className="h-9 px-3.5 text-xs gap-1.5"
-                  >
-                    <Link href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-                      <GithubIcon size={15} className="inline" />
-                      <span>{t.sections.viewGithub}</span>
-                    </Link>
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
+          {project.visualKind === "agent-skills-flow" && <AgentSkillsFlow />}
         </div>
-      </article>
-    </MotionWrapper>
+      )}
+    </article>
   );
-};
+}
+
+function ProjectMeta({ project }: { project: ProjectEntry }) {
+  return (
+    <p className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">
+      <span>{project.period}</span>
+      <span aria-hidden="true">·</span>
+      {project.teamPartnerUrl ? (
+        <Link
+          href={project.teamPartnerUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-foreground underline underline-offset-2"
+        >
+          {project.teamTooltip} (GitHub)
+        </Link>
+      ) : (
+        <span>{project.teamTooltip}</span>
+      )}
+    </p>
+  );
+}
+
+function ProjectStory({ project }: { project: ProjectEntry }) {
+  const { context, takeaway, detail } = project.story;
+
+  return (
+    <div className="space-y-2 text-sm leading-relaxed text-foreground">
+      <p>{context}</p>
+      <p>
+        <strong className="font-semibold">{takeaway}</strong>{detail}
+      </p>
+    </div>
+  );
+}
+
+function ProjectTechnicalDetails({ project }: { project: ProjectEntry }) {
+  const { locale } = useLanguage();
+  const { technicalToggleLabel, technologiesUsed } = PORTFOLIO_DATA[locale].sections;
+
+  if (!project.technicalDetails.length && !project.technologies.length) return null;
+
+  return (
+    <details className="group">
+      <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <ChevronDownStrokeIcon className="size-3.5 shrink-0 transition-transform group-open:rotate-180" />
+        {technicalToggleLabel}
+      </summary>
+      <div className="space-y-2 pt-1">
+        {project.technicalDetails.length > 0 && (
+          <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
+            {project.technicalDetails.map((detail) => <li key={detail}>{detail}</li>)}
+          </ul>
+        )}
+        {project.technologies.length > 0 && (
+          <ul className="flex flex-wrap gap-1" aria-label={technologiesUsed}>
+            {project.technologies.map((tech) => (
+              <li key={tech}><TechBadge name={tech} showIcon /></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </details>
+  );
+}
+
+function ProjectLinks({ project }: { project: ProjectEntry }) {
+  const { locale } = useLanguage();
+  const { viewGithub } = PORTFOLIO_DATA[locale].sections;
+  const links = [
+    { href: project.liveUrl, label: project.liveLabel, icon: <ArrowUpRightIcon /> },
+    { href: project.secondaryUrl, label: project.secondaryLabel, icon: <ArrowUpRightIcon /> },
+    { href: project.githubUrl, label: viewGithub, icon: <GithubIcon size={13} /> },
+    {
+      href: project.additionalSource?.url,
+      label: project.additionalSource?.label,
+      icon: <GithubIcon size={13} />,
+    },
+  ];
+
+  if (!links.some(({ href }) => href)) return null;
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {links.map(({ href, label, icon }) => href && (
+        <Link
+          key={href}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-popover px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+        >
+          {label}
+          {icon}
+        </Link>
+      ))}
+    </div>
+  );
+}

@@ -1,125 +1,146 @@
 "use client";
 
-import { Section } from "@/app/_components/Section";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { GithubIcon } from "@/app/_components/icons/GithubIcon";
-import { LinkedinIcon } from "@/app/_components/icons/LinkedinIcon";
-import { EmailIcon } from "@/app/_components/icons/EmailIcon";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { useLanguage } from "@/app/_context/LanguageContext";
 import { PORTFOLIO_DATA } from "@/app/_data/portfolio";
+import { CommandMenu } from "@/app/_components/CommandMenu";
+
+const SECTION_IDS = ["hero", "projects", "experience", "skills"] as const;
 
 export const Header = () => {
   const { locale, setLocale } = useLanguage();
   const t = PORTFOLIO_DATA[locale];
+  const [activeSection, setActiveSection] = useState<string>("hero");
+  const [cmdOpenSignal, setCmdOpenSignal] = useState(0);
+
+  const resetSignal = useCallback(() => setCmdOpenSignal(0), []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(
+      (el): el is HTMLElement => Boolean(el)
+    );
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-15% 0px -65% 0px", threshold: 0 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const navLinks = [
+    { id: "hero", label: locale === "fr" ? "Profil" : "Profile", href: "#hero" },
+    { id: "projects", label: t.nav.projects, href: "#projects" },
+    { id: "experience", label: t.nav.experience, href: "#experience" },
+    { id: "skills", label: locale === "fr" ? "Stack" : "Stack", href: "#skills" },
+  ];
 
   return (
-    <header className="sticky top-0 py-3 bg-background/85 backdrop-blur-md border-b border-border/60 z-30">
-      <Section className="flex items-center gap-3">
-        <nav className="flex items-center gap-3 sm:gap-5 overflow-x-auto no-scrollbar">
+    <>
+      <header className="sticky top-0 z-30 bg-card/90 backdrop-blur-md border-b border-border">
+        <div className="spine px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-3">
           <a
-            href="#projects"
-            className="text-xs sm:text-sm text-foreground hover:text-primary transition-colors whitespace-nowrap py-1"
+            href="#hero"
+            className="inline-flex items-center gap-1.5 sm:gap-2 font-mono text-xs font-medium text-foreground shrink-0"
           >
-            {t.nav.projects}
+            <span
+              className="size-2 rounded-full bg-[hsl(var(--accent))] shrink-0"
+              aria-hidden="true"
+            />
+            <span className="sm:hidden">DM</span>
+            <span className="hidden sm:inline">davidmgr.fr</span>
           </a>
-          <a
-            href="#experience"
-            className="text-xs sm:text-sm text-foreground hover:text-primary transition-colors whitespace-nowrap py-1"
-          >
-            {t.nav.experience}
-          </a>
-          <a
-            href="#engineering"
-            className="text-xs sm:text-sm text-foreground hover:text-primary transition-colors whitespace-nowrap py-1 max-sm:hidden"
-          >
-            {t.nav.engineering}
-          </a>
-          <a
-            href="#skills"
-            className="text-xs sm:text-sm text-foreground hover:text-primary transition-colors whitespace-nowrap py-1 max-sm:hidden"
-          >
-            {t.nav.skills}
-          </a>
-          <Link
-            href="/cv"
-            className="text-xs sm:text-sm font-medium text-primary hover:underline underline-offset-4 whitespace-nowrap py-1"
-          >
-            {t.nav.cv}
-          </Link>
-        </nav>
 
-        <div className="flex-1" />
+          <nav
+            aria-label={locale === "fr" ? "Navigation principale" : "Primary navigation"}
+            className="flex items-center gap-2.5 sm:gap-5 overflow-x-auto"
+          >
+            {navLinks.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  className={cn(
+                    "text-xs transition-colors whitespace-nowrap py-1",
+                    isActive
+                      ? "text-foreground font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+            <Link
+              href="/cv"
+              className="text-xs text-muted-foreground hover:text-foreground font-medium transition-colors whitespace-nowrap py-1"
+            >
+              {t.nav.cv}
+            </Link>
+          </nav>
 
-        {/* Language toggle FR / EN */}
-        <div
-          className="inline-flex items-center rounded-md border border-border bg-card p-0.5"
-          role="group"
-          aria-label="Language selector"
-        >
-          <button
-            type="button"
-            onClick={() => setLocale("fr")}
-            aria-pressed={locale === "fr"}
-            className={cn(
-              "px-2 py-1 text-xs font-mono rounded-sm transition-colors min-w-[30px]",
-              locale === "fr"
-                ? "bg-primary text-primary-foreground font-semibold"
-                : "text-muted-foreground hover:text-primary"
-            )}
-          >
-            FR
-          </button>
-          <button
-            type="button"
-            onClick={() => setLocale("en")}
-            aria-pressed={locale === "en"}
-            className={cn(
-              "px-2 py-1 text-xs font-mono rounded-sm transition-colors min-w-[30px]",
-              locale === "en"
-                ? "bg-primary text-primary-foreground font-semibold"
-                : "text-muted-foreground hover:text-primary"
-            )}
-          >
-            EN
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setCmdOpenSignal((n) => n + 1)}
+              aria-label={
+                locale === "fr" ? "Ouvrir l’accès rapide (⌘K)" : "Open quick jump (⌘K)"
+              }
+              className="hidden sm:inline-flex items-center gap-1 rounded border border-border bg-muted px-2 py-1 font-mono text-xs text-muted-foreground hover:text-foreground hover:border-foreground/40 transition-colors"
+            >
+              <span>⌘K</span>
+            </button>
+
+            <div
+              className="inline-flex items-center rounded border border-border bg-muted p-0.5"
+              role="group"
+              aria-label="Language selector"
+            >
+              <button
+                type="button"
+                onClick={() => setLocale("fr")}
+                aria-pressed={locale === "fr"}
+                className={cn(
+                  "px-2 py-0.5 text-xs font-mono rounded-sm transition-colors",
+                  locale === "fr"
+                    ? "bg-popover text-foreground font-medium shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                FR
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocale("en")}
+                aria-pressed={locale === "en"}
+                className={cn(
+                  "px-2 py-0.5 text-xs font-mono rounded-sm transition-colors",
+                  locale === "en"
+                    ? "bg-popover text-foreground font-medium shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                EN
+              </button>
+            </div>
+          </div>
         </div>
+      </header>
 
-        <ul className="flex items-center gap-1.5">
-          <li>
-            <Link
-              href={t.profile.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              className={cn(buttonVariants({ variant: "outline" }), "size-8 p-0")}
-            >
-              <GithubIcon size={15} className="text-foreground" />
-            </Link>
-          </li>
-          <li>
-            <Link
-              href={t.profile.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              className={cn(buttonVariants({ variant: "outline" }), "size-8 p-0")}
-            >
-              <LinkedinIcon size={15} className="text-foreground" />
-            </Link>
-          </li>
-          <li>
-            <a
-              href={`mailto:${t.profile.email}`}
-              aria-label="Email"
-              className={cn(buttonVariants({ variant: "outline" }), "size-8 p-0")}
-            >
-              <EmailIcon size={15} className="text-foreground" />
-            </a>
-          </li>
-        </ul>
-      </Section>
-    </header>
+      <CommandMenu openSignal={cmdOpenSignal} onResetSignal={resetSignal} />
+    </>
   );
 };

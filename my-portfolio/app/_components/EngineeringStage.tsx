@@ -50,14 +50,23 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
   const [evidenceIdx, setEvidenceIdx] = useState(4);
 
   if (activeIndex === 0) {
+    let statusSummary = "118 lines / 200 max · Common / Features / Utils split";
+    if (cleanMode && locale === "fr") {
+      statusSummary = "118 lignes / max 200 · Common / Features / Utils séparés";
+    } else if (!cleanMode && locale === "fr") {
+      statusSummary = "314 lignes (> 200) · eslint no-nested-ternary";
+    } else if (!cleanMode) {
+      statusSummary = "314 lines (> 200) · eslint no-nested-ternary";
+    }
+
     return (
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[11px] text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground">
             SeizureStepView.tsx
           </span>
           <div
-            className="inline-flex rounded-md border border-border bg-card p-0.5 text-[11px] font-mono"
+            className="inline-flex rounded-md border border-border bg-muted p-0.5 text-xs font-mono"
             role="group"
             aria-label="Code mode"
           >
@@ -68,8 +77,8 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
               className={cn(
                 "px-2.5 py-1 rounded-sm transition-colors",
                 !cleanMode
-                  ? "bg-rose-500/20 text-rose-300 font-semibold"
-                  : "text-muted-foreground hover:text-primary"
+                  ? "bg-popover text-[hsl(var(--accent))] font-medium shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {locale === "fr" ? "Ternaires imbriqués" : "Nested ternaries"}
@@ -81,8 +90,8 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
               className={cn(
                 "px-2.5 py-1 rounded-sm transition-colors",
                 cleanMode
-                  ? "bg-emerald-500/20 text-emerald-300 font-semibold"
-                  : "text-muted-foreground hover:text-primary"
+                  ? "bg-foreground text-card font-medium"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               matchQueryStatus
@@ -90,7 +99,7 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
           </div>
         </div>
 
-        <pre className="overflow-x-auto rounded-lg border border-border bg-[#0d1117] p-3.5 font-mono text-[11.5px] leading-relaxed text-foreground">
+        <pre className="overflow-x-auto rounded-lg border border-foreground/90 bg-[#141518] p-3.5 font-mono text-xs leading-relaxed text-[#F5F2EA]">
           {cleanMode ? (
             <code>
               <span className="text-sky-300">return</span>{" "}
@@ -112,17 +121,14 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
           )}
         </pre>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/80 bg-card/80 px-3 py-2 font-mono text-[11px] tabular-nums">
-          <span>
-            {cleanMode
-              ? locale === "fr"
-                ? "118 lignes / max 200 · Common / Features / Utils séparés"
-                : "118 lines / 200 max · Common / Features / Utils split"
-              : locale === "fr"
-                ? "314 lignes (> 200) · eslint no-nested-ternary"
-                : "314 lines (> 200) · eslint no-nested-ternary"}
-          </span>
-          <span className={cleanMode ? "text-emerald-400 font-semibold" : "text-rose-400 font-semibold"}>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/60 px-3 py-2 font-mono text-xs">
+          <span className="text-muted-foreground">{statusSummary}</span>
+          <span
+            className={cn(
+              "font-medium",
+              cleanMode ? "text-foreground" : "text-[hsl(var(--accent))]"
+            )}
+          >
             {cleanMode ? "ESLint : 0 warning" : "CI : 2 errors"}
           </span>
         </div>
@@ -132,10 +138,25 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
 
   if (activeIndex === 1) {
     const pct = Math.round((ratchetCeiling / 14) * 100);
+    let ratchetMessage = `Ceiling ratcheted down to ${ratchetCeiling}: regressions cannot merge.`;
+    if (ratchetBlocked) {
+      ratchetMessage =
+        locale === "fr"
+          ? `CI bloquée : ${ratchetCeiling + 1} exceptions détectées pour un plafond verrouillé à ${ratchetCeiling}.`
+          : `CI blocked: ${ratchetCeiling + 1} exceptions found against locked ceiling ${ratchetCeiling}.`;
+    } else if (ratchetCeiling === 0) {
+      ratchetMessage =
+        locale === "fr"
+          ? "Dette résorbée : 0 exception restante, verrouillée en CI."
+          : "Debt cleared: 0 exceptions remaining, locked in CI.";
+    } else if (locale === "fr") {
+      ratchetMessage = `Plafond abaissé automatiquement à ${ratchetCeiling} : retour en arrière impossible.`;
+    }
+
     return (
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[11px] text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground">
             vitest · styleRatchet.test.ts
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -145,68 +166,58 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
                 setRatchetBlocked(false);
                 setRatchetCeiling((c) => Math.max(0, c - 1));
               }}
-              className="rounded border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 font-mono text-[11px] text-emerald-300 hover:bg-emerald-500/25 transition-colors"
+              className="rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-foreground hover:border-foreground transition-colors"
             >
               {locale === "fr" ? "Nettoyer 1 fichier (-1)" : "Clean 1 legacy file (-1)"}
             </button>
             <button
               type="button"
               onClick={() => setRatchetBlocked(true)}
-              className="rounded border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 font-mono text-[11px] text-rose-300 hover:bg-rose-500/25 transition-colors"
+              className="rounded-md border border-border bg-muted px-2.5 py-1 font-mono text-xs text-[hsl(var(--accent))] hover:border-[hsl(var(--accent))] transition-colors"
             >
               {locale === "fr" ? "Tester un écart (+1)" : "Try new exception (+1)"}
             </button>
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-[#0d1117] p-3.5 space-y-2.5">
-          <div className="flex items-center justify-between font-mono text-xs tabular-nums">
+        <div className="rounded-lg border border-border bg-muted/60 p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between font-mono text-xs">
             <span className="text-muted-foreground">
               {locale === "fr" ? "Plafond d’exceptions autorisé" : "Allowed legacy ceiling"}
             </span>
-            <span className="text-primary font-semibold">{ratchetCeiling} / 14</span>
+            <span className="text-foreground font-semibold">{ratchetCeiling} / 14</span>
           </div>
-          <div className="h-2.5 w-full rounded-full bg-card overflow-hidden border border-border">
+          <div className="h-2 w-full rounded-full bg-card overflow-hidden border border-border">
             <div
               className={cn(
                 "h-full transition-all duration-300",
-                ratchetBlocked ? "bg-rose-500" : "bg-emerald-400"
+                ratchetBlocked ? "bg-[hsl(var(--accent))]" : "bg-foreground"
               )}
               style={{ width: `${pct}%` }}
             />
           </div>
           <p
             className={cn(
-              "font-mono text-[11px]",
-              ratchetBlocked ? "text-rose-300" : "text-emerald-300"
+              "font-mono text-xs",
+              ratchetBlocked ? "text-[hsl(var(--accent))]" : "text-foreground"
             )}
           >
-            {ratchetBlocked
-              ? locale === "fr"
-                ? `CI BLOQUÉE : ${ratchetCeiling + 1} exceptions détectées pour un plafond verrouillé à ${ratchetCeiling}.`
-                : `CI BLOCKED: ${ratchetCeiling + 1} exceptions found against locked ceiling ${ratchetCeiling}.`
-              : ratchetCeiling === 0
-                ? locale === "fr"
-                  ? " Dette résorbée : 0 exception restante, verrouillée en CI."
-                  : "Debt cleared: 0 exceptions remaining, locked in CI."
-                : locale === "fr"
-                  ? `Plafond abaissé automatiquement à ${ratchetCeiling} : retour en arrière impossible.`
-                  : `Ceiling ratcheted down to ${ratchetCeiling}: regressions cannot merge.`}
+            {ratchetMessage}
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 font-mono text-[11px] tabular-nums">
-          <div className="rounded-md border border-border bg-card/80 px-2.5 py-1.5 text-center">
-            <span className="text-emerald-400 block font-semibold">≥ 4.5:1</span>
-            <span className="text-muted-foreground text-[10px]">WCAG AA axe</span>
+        <div className="grid grid-cols-3 gap-2 font-mono text-xs">
+          <div className="rounded-lg border border-border bg-muted/40 px-2.5 py-2 text-center">
+            <span className="text-foreground block font-semibold">≥ 4.5:1</span>
+            <span className="text-muted-foreground text-[11px]">WCAG AA axe</span>
           </div>
-          <div className="rounded-md border border-border bg-card/80 px-2.5 py-1.5 text-center">
-            <span className="text-emerald-400 block font-semibold">≥ 44 px</span>
-            <span className="text-muted-foreground text-[10px]">Tap targets</span>
+          <div className="rounded-lg border border-border bg-muted/40 px-2.5 py-2 text-center">
+            <span className="text-foreground block font-semibold">≥ 44 px</span>
+            <span className="text-muted-foreground text-[11px]">Tap targets</span>
           </div>
-          <div className="rounded-md border border-border bg-card/80 px-2.5 py-1.5 text-center">
-            <span className="text-emerald-400 block font-semibold">0 px</span>
-            <span className="text-muted-foreground text-[10px]">Overflow X</span>
+          <div className="rounded-lg border border-border bg-muted/40 px-2.5 py-2 text-center">
+            <span className="text-foreground block font-semibold">0 px</span>
+            <span className="text-muted-foreground text-[11px]">Overflow X</span>
           </div>
         </div>
       </div>
@@ -214,13 +225,22 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
   }
 
   if (activeIndex === 2) {
+    let clientNote = "Zero user context persists on the global client; bounded retries on mutations.";
+    if (isolatedClient && locale === "fr") {
+      clientNote = "Aucun contexte utilisateur ne persiste sur le client global ; retries bornés sur mutations.";
+    } else if (!isolatedClient && locale === "fr") {
+      clientNote = "Sans séparation d’instance et de clé de cache, un changement de fiche peut lire l’ancien compte.";
+    } else if (!isolatedClient) {
+      clientNote = "Without split instances and scoped keys, switching profiles risks stale cross-account reads.";
+    }
+
     return (
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[11px] text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground">
             Orval OpenAPI + TanStack Query
           </span>
-          <div className="inline-flex rounded-md border border-border bg-card p-0.5 font-mono text-[11px]">
+          <div className="inline-flex rounded-md border border-border bg-muted p-0.5 font-mono text-xs">
             <button
               type="button"
               onClick={() => setIsolatedClient(false)}
@@ -228,8 +248,8 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
               className={cn(
                 "px-2.5 py-1 rounded-sm transition-colors",
                 !isolatedClient
-                  ? "bg-rose-500/20 text-rose-300 font-semibold"
-                  : "text-muted-foreground hover:text-primary"
+                  ? "bg-popover text-[hsl(var(--accent))] font-medium shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {locale === "fr" ? "Client partagé (risque)" : "Shared client (risk)"}
@@ -241,8 +261,8 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
               className={cn(
                 "px-2.5 py-1 rounded-sm transition-colors",
                 isolatedClient
-                  ? "bg-emerald-500/20 text-emerald-300 font-semibold"
-                  : "text-muted-foreground hover:text-primary"
+                  ? "bg-foreground text-card font-medium"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {locale === "fr" ? "Clients isolés" : "Scoped clients"}
@@ -250,27 +270,27 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-lg border border-border bg-[#0d1117] p-3.5 font-mono text-[11px]">
-          <div className="rounded-md border border-border bg-card/80 p-2.5 space-y-1">
-            <span className="text-sky-300 font-semibold block">adminHttpClient</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono text-xs">
+          <div className="rounded-lg border border-border bg-muted/60 p-3 space-y-1">
+            <span className="text-foreground font-semibold block">adminHttpClient</span>
             <span className="text-muted-foreground block">
               {locale === "fr" ? "Périmètre : supervision globale" : "Scope: global backoffice"}
             </span>
-            <span className="text-primary block">{'["seizures", "list", filters]'}</span>
+            <span className="text-foreground block">{'["seizures", "list", filters]'}</span>
           </div>
 
           <div
             className={cn(
-              "rounded-md border p-2.5 space-y-1",
+              "rounded-lg border p-3 space-y-1",
               isolatedClient
-                ? "border-emerald-500/40 bg-emerald-500/10"
-                : "border-rose-500/50 bg-rose-500/10"
+                ? "border-foreground/40 bg-muted/60"
+                : "border-[hsl(var(--accent))] bg-[hsl(var(--accent))]/5"
             )}
           >
             <span
               className={cn(
                 "font-semibold block",
-                isolatedClient ? "text-emerald-300" : "text-rose-300"
+                isolatedClient ? "text-foreground" : "text-[hsl(var(--accent))]"
               )}
             >
               {isolatedClient ? "scopedUserClient(userId)" : "adminHttpClient (pollué)"}
@@ -284,7 +304,7 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
                   ? "Fuite possible vers l’appel suivant"
                   : "Context bleeds into next call"}
             </span>
-            <span className="text-primary block">
+            <span className="text-foreground block">
               {isolatedClient ? '["portfolio", userId, locale]' : '["portfolio"]'}
             </span>
           </div>
@@ -292,53 +312,46 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
 
         <p
           className={cn(
-            "rounded-md border px-3 py-2 font-mono text-[11px]",
+            "rounded-lg border px-3 py-2 font-mono text-xs",
             isolatedClient
-              ? "border-border/80 bg-card/80 text-emerald-300"
-              : "border-rose-500/40 bg-rose-500/10 text-rose-300"
+              ? "border-border bg-muted/50 text-muted-foreground"
+              : "border-[hsl(var(--accent))]/50 bg-[hsl(var(--accent))]/5 text-[hsl(var(--accent))]"
           )}
         >
-          {isolatedClient
-            ? locale === "fr"
-              ? "Aucun contexte utilisateur ne persiste sur le client global ; retries bornés sur mutations."
-              : "Zero user context persists on the global client; bounded retries on mutations."
-            : locale === "fr"
-              ? "Sans séparation d’instance et de clé de cache, un changement de fiche peut lire l’ancien compte."
-              : "Without split instances and scoped keys, switching profiles risks stale cross-account reads."}
+          {clientNote}
         </p>
       </div>
     );
   }
 
   const step = EVIDENCE_STEPS[evidenceIdx];
+  let badgeLabel = "Verification required";
+  if (step.agentAllowed && locale === "fr") badgeLabel = "Réutilisable par l’IA";
+  else if (step.agentAllowed) badgeLabel = "AI reuse unlocked";
+  else if (locale === "fr") badgeLabel = "Vérification requise";
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] text-muted-foreground">
+        <span className="font-mono text-xs text-muted-foreground">
           .exclude/experiences/INDEX.md
         </span>
         <span
           className={cn(
-            "rounded px-2 py-0.5 font-mono text-[10.5px] font-semibold",
+            "rounded px-2 py-0.5 font-mono text-xs font-medium",
             step.agentAllowed
-              ? "bg-emerald-500/20 text-emerald-300"
-              : "bg-amber-500/20 text-amber-300"
+              ? "bg-foreground text-card"
+              : "bg-muted text-[hsl(var(--accent))]"
           )}
         >
-          {step.agentAllowed
-            ? locale === "fr"
-              ? "Réutilisable par l’IA"
-              : "AI reuse unlocked"
-            : locale === "fr"
-              ? "Vérification requise"
-              : "Verification required"}
+          {badgeLabel}
         </span>
       </div>
 
       <div className="grid grid-cols-5 gap-1" role="tablist" aria-label="Evidence level">
         {EVIDENCE_STEPS.map((s, idx) => {
           const active = idx === evidenceIdx;
-          const passed = idx <= evidenceIdx;
+          const passed = idx < evidenceIdx;
           return (
             <button
               key={s.id}
@@ -347,12 +360,12 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
               aria-selected={active}
               onClick={() => setEvidenceIdx(idx)}
               className={cn(
-                "rounded-md border px-1.5 py-2 font-mono text-[10.5px] transition-colors truncate",
+                "rounded-md border px-1.5 py-2 font-mono text-[11px] transition-colors truncate",
                 active
-                  ? "border-primary bg-primary text-primary-foreground font-semibold"
+                  ? "border-foreground bg-foreground text-card font-medium"
                   : passed
-                    ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
-                    : "border-border bg-card text-muted-foreground hover:text-primary"
+                    ? "border-foreground/30 bg-muted text-foreground"
+                    : "border-border bg-popover text-muted-foreground hover:text-foreground"
               )}
             >
               {s.id}
@@ -361,11 +374,9 @@ export function EngineeringStage({ activeIndex, locale }: EngineeringStageProps)
         })}
       </div>
 
-      <div className="rounded-lg border border-border bg-[#0d1117] p-3.5 space-y-1.5">
-        <p className="font-mono text-[11px] text-primary font-semibold">
-          status: {step.id}
-        </p>
-        <p className="text-xs text-foreground leading-relaxed">{step[locale]}</p>
+      <div className="rounded-lg border border-border bg-muted/60 p-3.5 space-y-1">
+        <p className="font-mono text-xs text-foreground font-semibold">status: {step.id}</p>
+        <p className="text-xs text-muted-foreground leading-relaxed">{step[locale]}</p>
       </div>
     </div>
   );
