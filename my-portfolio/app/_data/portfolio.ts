@@ -279,18 +279,19 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         teamPartner: "Maxime",
         teamTooltip: "En duo avec Maxime",
         logo: "/images/logo/mathsManagerIconV2.svg",
-        statusText: "14 000+ exercices LaTeX · En production",
+        statusText: "14 000+ exercices LaTeX · V1 vendue en 2024",
         story: {
           context:
             "Plateforme de maths en production réunissant 14 000+ exercices corrigés, du lycée à la prépa.",
-          takeaway: "Maxime apporte son expérience de prof et je développe la plateforme",
+          takeaway: "Première version vendue dès 2024 puis refondue de bout en bout avec Maxime",
           detail:
-            " de bout en bout (architecture Laravel 12 / React 19, LaTeX serveur, khôlles IA et facturation Stripe).",
+            " : architecture Laravel 12 / React 19, compilation PDF LaTeX serveur, khôlles IA et facturation Stripe.",
         },
         useCases: [
           {
             audience: "Pour les profs",
-            description: "D’un PDF ou d’une photo à des exercices réutilisables et à un devoir prêt à imprimer.",
+            description:
+              "D’un PDF ou d’une photo à un devoir LaTeX prêt à imprimer en quelques minutes.",
           },
           {
             audience: "Pour les élèves",
@@ -298,7 +299,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           },
           {
             audience: "Pour les organismes",
-            description: "Un portail pour préparer cours et stages sous leur propre identité.",
+            description:
+              "Un portail dédié en marque blanche déjà en service pour préparer cours et stages sous leur propre identité.",
           },
         ],
         highlights: [
@@ -1059,18 +1061,19 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
         teamPartner: "Maxime",
         teamTooltip: "Built in duo with Maxime",
         logo: "/images/logo/mathsManagerIconV2.svg",
-        statusText: "14,000+ LaTeX exercises · Live",
+        statusText: "14,000+ LaTeX exercises · V1 sold in 2024",
         story: {
           context:
             "Production maths platform bringing together 14,000+ worked exercises from high school to competitive exam prep.",
-          takeaway: "Maxime brings his teaching experience and I engineer the platform",
+          takeaway: "First version sold in 2024, then rebuilt end to end in duo with Maxime",
           detail:
-            " end to end (Laravel 12 / React 19 architecture, server-side LaTeX PDF engine, AI tutoring, and Stripe billing).",
+            ": Laravel 12 / React 19 architecture, server-side LaTeX PDF engine, AI tutoring, and Stripe billing.",
         },
         useCases: [
           {
             audience: "For teachers",
-            description: "Turn a PDF or photo into reusable exercises and a print-ready assignment.",
+            description:
+              "Turn a PDF or photo into a print-ready LaTeX exam sheet in just a few minutes.",
           },
           {
             audience: "For students",
@@ -1078,7 +1081,8 @@ export const PORTFOLIO_DATA: Record<Locale, PortfolioContent> = {
           },
           {
             audience: "For education providers",
-            description: "A dedicated portal for preparing lessons and intensive courses under their own brand.",
+            description:
+              "A live white-label partner portal to prepare lessons and intensive courses under their own brand.",
           },
         ],
         highlights: [

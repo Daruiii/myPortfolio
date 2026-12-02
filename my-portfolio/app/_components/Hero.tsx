@@ -248,28 +248,33 @@ export const Hero = () => {
             {locale === "fr" ? (
               <>
                 <p>
-                  La semaine, je conçois et fais évoluer des parcours bancaires critiques sur{" "}
+                  La semaine, je développe des parcours bancaires sur{" "}
                   <strong className="font-semibold text-foreground">Sumeria Web</strong> et le
-                  backoffice interne de Lydia Solutions (architecture React 19 / TypeScript
-                  stricte, tests de résilience et mises en production Helm / ArgoCD).
+                  backoffice interne de Lydia Solutions (React 19, TypeScript strict, tests de
+                  résilience et mises en production Helm / ArgoCD).
                 </p>
                 <p>
-                  En parallèle, je construis et opère des produits complets de la base de
-                  données jusqu’à la facturation Stripe, l’application mobile et les vidéos de
-                  démonstration en 60 fps.
+                  À côté, je développe mes propres produits comme{" "}
+                  <strong className="font-semibold text-foreground">MathsManager</strong> et je
+                  prends quelques missions sur mesure. L’IA a une vraie place dans mon workflow,
+                  cadrée par mes propres outils, mes revues et des tests automatiques : ça me
+                  permet d’avancer vite tout en gardant un code propre et fiable.
                 </p>
               </>
             ) : (
               <>
                 <p>
-                  During the week, I design and ship critical banking flows on{" "}
+                  During the week, I build banking flows on{" "}
                   <strong className="font-semibold text-foreground">Sumeria Web</strong> and
-                  Lydia Solutions’ internal backoffice (strict React 19 / TypeScript
-                  architecture, resilience testing, and Helm / ArgoCD releases).
+                  Lydia Solutions’ internal backoffice (strict React 19 / TypeScript, resilience
+                  testing, and Helm / ArgoCD releases).
                 </p>
                 <p>
-                  Alongside my role, I build and run end-to-end software products from database
-                  schema and Stripe billing down to mobile apps and 60fps showcase films.
+                  Alongside my role, I run my own products like{" "}
+                  <strong className="font-semibold text-foreground">MathsManager</strong> and take
+                  on select custom projects. AI plays a central role in my workflow, bounded by my
+                  own tooling, strict reviews, and automated tests so I can ship fast without
+                  fragile code.
                 </p>
               </>
             )}
